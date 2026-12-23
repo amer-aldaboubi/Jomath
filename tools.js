@@ -2,6 +2,7 @@
    © 2026 Dr. Amer Al-Daboubi. All rights reserved. */
 (() => {
 const M = () => window.math;
+const frac3 = v => { const f = M().fraction(v); return { s: Number(f.s), n: Number(f.n), d: Number(f.d) }; };
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
@@ -189,11 +190,11 @@ function fmt(v) {
 }
 function toFrac(v) {
   if (Number.isInteger(v)) return null;
-  try { const f = M().fraction(v); if (f.d > 100000) return surd(v); const s = (f.s < 0 ? '-' : '') + f.n + '/' + f.d; if (Math.abs(f.s * f.n / f.d - v) < 1e-12) return s; } catch (e) { }
+  try { const f = frac3(v); if (f.d > 100000) return surd(v); const s = (f.s < 0 ? '-' : '') + f.n + '/' + f.d; if (Math.abs(f.s * f.n / f.d - v) < 1e-12) return s; } catch (e) { }
   return surd(v);
 }
 function surd(v) { // a√b / c recognition
-  for (let b = 2; b <= 200; b++) { if (Math.sqrt(b) % 1 === 0) continue; const q = v / Math.sqrt(b); try { const f = M().fraction(q); if (f.d <= 50 && f.n <= 500 && Math.abs(f.s * f.n / f.d - q) < 1e-10) { const a = f.s * f.n; return `${a === 1 ? '' : a === -1 ? '-' : a}√${b}${f.d > 1 ? '/' + f.d : ''}`; } } catch (e) { } }
+  for (let b = 2; b <= 200; b++) { if (Math.sqrt(b) % 1 === 0) continue; const q = v / Math.sqrt(b); try { const f = frac3(q); if (f.d <= 50 && f.n <= 500 && Math.abs(f.s * f.n / f.d - q) < 1e-10) { const a = f.s * f.n; return `${a === 1 ? '' : a === -1 ? '-' : a}√${b}${f.d > 1 ? '/' + f.d : ''}`; } } catch (e) { } }
   return null;
 }
 function calcEval() {
@@ -248,7 +249,7 @@ function fracOf(s) {
   }
   const v = M().evaluate(t, trigScope()); const num = typeof v === 'number' ? v : v.re;
   const fr = toFrac(num); out.push(`<span class="cr">${esc(fr || fmt(num))}</span>`);
-  if (fr && !fr.includes('√')) { const f = M().fraction(num); const w = Math.trunc(f.n / f.d); if (w && f.d > 1) out.push(`<span class="cr small">عدد كسري: ${f.s < 0 ? '-' : ''}${w} و ${f.n % f.d}/${f.d}</span>`); }
+  if (fr && !fr.includes('√')) { const f = frac3(num); const w = Math.trunc(f.n / f.d); if (w && f.d > 1) out.push(`<span class="cr small">عدد كسري: ${f.s < 0 ? '-' : ''}${w} و ${f.n % f.d}/${f.d}</span>`); }
   out.push(`<span class="cr small">عشري: ${+num.toPrecision(10)}</span>`);
   if (Number.isInteger(num) && Math.abs(num) > 1 && Math.abs(num) < 1e12) out.push(`<span class="cr small">التحليل إلى عوامل أولية: ${num < 0 ? '−1 × ' : ''}${primeF(Math.abs(num))}</span>`);
   if (Number.isInteger(num) && num > 1) { let a = 1, b = num; for (let k = Math.floor(Math.sqrt(num)); k > 1; k--) if (num % (k * k) === 0) { a = k; b = num / (k * k); break; } if (a > 1) out.push(`<span class="cr small">√${num} = ${a}√${b}</span>`); }

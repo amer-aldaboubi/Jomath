@@ -1,70 +1,83 @@
 rules_version = '2';
+// JOMATH - who may read and write what. Paste all of it in Firebase console > Firestore > Rules, then Publish.
 service cloud.firestore {
   match /databases/{db}/documents {
-    // Replace with your admin Google email (same as adminEmails in config.js)
+
+    // ----- who is asking -----
+    function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return request.auth != null && request.auth.token.email_verified == true
+      return signedIn() && request.auth.token.email_verified == true
         && request.auth.token.email in ['br4amer@icschools.ae'];
     }
-    function me() { return request.auth != null; }
-    function userDoc() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function mine(uid) { return signedIn() && request.auth.uid == uid; }
+    function site(key) {
+      return exists(/databases/$(db)/documents/settings/site)
+        && get(/databases/$(db)/documents/settings/site).data.get(key, false) == true;
+    }
     function isSub() {
-      return me() && exists(/databases/$(db)/documents/users/$(request.auth.uid))
-        && userDoc().get('subUntil', timestamp.value(0)) > request.time;
-    }
-    function solutionsOn() {
-      return exists(/databases/$(db)/documents/settings/site)
-        && get(/databases/$(db)/documents/settings/site).data.get('solutionsOn', false) == true;
+      return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('subUntil', timestamp.value(0)) > request.time;
     }
 
-    function questionsOn() {
-      return exists(/databases/$(db)/documents/settings/site)
-        && get(/databases/$(db)/documents/settings/site).data.get('questionsOn', false) == true;
-    }
+    // ----- what a new record looks like -----
+    function sent() { return request.resource.data; }
+    function okText(key, most) { return sent().get(key, '') is string && sent().get(key, '').size() <= most; }
+    function autoId(id) { return id.matches('^[A-Za-z0-9]{20}$'); }
 
-    // Question images from the textbook: hidden until the admin turns them on
-    match /qimg/{id} {
-      allow read: if isAdmin() || questionsOn();
-      allow write: if isAdmin();
-    }
-
-    // Each student's own practice progress
-    match /users/{uid}/progress/{doc} {
-      allow read, write: if me() && request.auth.uid == uid;
-    }
-
-    // Site switch: everyone reads, only admin writes
+    // site switches: everyone reads, only the admin changes them
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
 
-    // Solutions: hidden until the admin turns them on, then subscribers only
-    match /solutions/{lesson} {
-      allow read: if isAdmin() || (solutionsOn() && isSub());
-      allow write: if isAdmin();
-    }
+    // question pictures and solutions (used only when the site is not in public mode)
+    match /qimg/{id} { allow read: if isAdmin() || site('questionsOn'); allow write: if isAdmin(); }
+    match /solutions/{lesson} { allow read: if isAdmin() || (site('solutionsOn') && isSub()); allow write: if isAdmin(); }
 
-    // Users: each student reads/creates own profile but can never set subUntil
+    // a student's own card: he can make it and update his last visit, never the subscription date or someone else's email
     match /users/{uid} {
-      allow get: if (me() && request.auth.uid == uid) || isAdmin();
-      allow list: if isAdmin();
-      allow create: if me() && request.auth.uid == uid && !request.resource.data.keys().hasAny(['subUntil']);
-      allow update: if isAdmin() || (me() && request.auth.uid == uid
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['subUntil']));
-      allow delete: if isAdmin();
+      allow get: if mine(uid) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create: if mine(uid)
+        && sent().keys().hasOnly(['email', 'name', 'createdAt', 'lastSeen'])
+        && sent().get('email', '') == request.auth.token.get('email', '')
+        && okText('name', 200);
+      allow update: if isAdmin() || (mine(uid)
+        && sent().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'name'])
+        && okText('name', 200));
+
+      // his own practice: one record only, with a size limit
+      match /progress/{doc} {
+        allow read: if mine(uid);
+        allow create, update: if mine(uid) && doc == 'all'
+          && sent().keys().hasOnly(['json', 'updatedAt'])
+          && sent().json is string && sent().json.size() <= 900000;
+      }
     }
 
-    // Feedback: signed-in students send; only the admin reads and manages
+    // notes from students: only the fields the site sends, with limits
     match /feedback/{id} {
-      allow create: if me() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'new'
-        && request.resource.data.msg is string && request.resource.data.msg.size() <= 1500
-        && request.resource.data.rating is int && request.resource.data.rating >= 0 && request.resource.data.rating <= 5;
+      allow create: if signedIn() && autoId(id)
+        && sent().keys().hasOnly(['uid', 'name', 'email', 'rating', 'type', 'msg', 'page', 'q', 'im', 'status', 'createdAt'])
+        && sent().uid == request.auth.uid
+        && sent().get('email', '') == request.auth.token.get('email', '')
+        && sent().status == 'new' && sent().createdAt == request.time
+        && sent().rating is int && sent().rating >= 0 && sent().rating <= 5
+        && sent().type in ['idea', 'error', 'bug', 'praise', 'other']
+        && okText('msg', 1500) && okText('name', 200) && okText('q', 300) && okText('im', 200)
+        && okText('page', 300) && sent().page.matches('^#.*');
       allow read, update, delete: if isAdmin();
     }
-    // CliQ payment requests
+
+    // CliQ requests: a student can only ask; the admin checks the transfer. No plan is longer than a year
     match /payments/{id} {
-      allow create: if me() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'pending';
-      allow read: if isAdmin() || (me() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && autoId(id)
+        && sent().keys().hasOnly(['uid', 'email', 'payer', 'ref', 'plan', 'price', 'days', 'code', 'status', 'createdAt'])
+        && sent().uid == request.auth.uid
+        && sent().get('email', '') == request.auth.token.get('email', '')
+        && sent().status == 'pending' && sent().createdAt == request.time
+        && okText('payer', 120) && okText('ref', 120) && okText('code', 12)
+        && sent().plan in ['month', 'term', 'year']
+        && sent().price is number && sent().price >= 1 && sent().price <= 500
+        && sent().days is int && sent().days >= 1 && sent().days <= 370;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
   }
