@@ -9,7 +9,7 @@
 <meta name="description" content="JOMATH – منصّة مراجعة الرياضيات للمنهاج الأردني من الصف السابع حتى التوجيهي: ملخصات الدروس، أسئلة الكتاب مصنّفة حسب المستوى، اختبارات مخصّصة، ونقاط القوة والضعف.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="katex.css">
 <link rel="stylesheet" href="hw.css">
 <style>
@@ -407,19 +407,23 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
+<link rel="stylesheet" href="look.css?v=20261223b">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
 <header class="bar"><div class="wrap">
   <a class="brand" href="#home"><b>JO</b>MATH</a>
-  <nav class="nav" aria-label="الأدوات">
-    <div class="dd" data-dd="notes"><button type="button" aria-expanded="false" data-nav="notes">الملخصات</button><div class="menu" role="menu"></div></div>
-    <div class="dd" data-dd="questions"><button type="button" aria-expanded="false" data-nav="questions">أسئلة التدريب</button><div class="menu" role="menu"></div></div>
+  <nav class="nav top" aria-label="أقسام الموقع">
+    <a href="#home" data-nav="home">دروسي</a>
+    <a href="#daily" data-nav="daily">تدريب اليوم</a>
+    <a href="#dict" data-nav="dict">القاموس</a>
+    <a href="#sheets" data-nav="sheets">أوراق العمل</a>
+    <a href="#test" data-nav="test">اختبار</a>
     <a href="#min" data-nav="min">الأسئلة الوزارية</a>
-    <a href="#test" data-nav="test">اختبار مخصّص</a>
-    <a href="#progress" data-nav="progress">نقاط القوة والضعف</a>
+    <a href="#progress" data-nav="progress">أنا</a>
   </nav>
   <span class="spacer"></span>
+  <button type="button" class="ic" data-find aria-label="ابحث عن درس أو كلمة"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21"/></svg></button>
   <span class="who" id="who"></span>
   <button class="btn gold" id="subBtn" hidden>اشترك</button>
   <button class="btn" id="loginBtn">تسجيل الدخول</button>
@@ -444,6 +448,9 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
   <div>الأسئلة من كتب الرياضيات الصادرة عن المركز الوطني لتطوير المناهج. الكتب الرسمية: <a id="booksLink" href="https://nccd.gov.jo/Ar/Pages/textbooks" target="_blank" rel="noopener">موقع المركز الوطني لتطوير المناهج</a>.</div>
 </div></footer>
 
+<nav id="bnav" aria-label="التنقل"><a href="#home" data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4z"/></svg><span>دروسي</span></a><a href="#daily" data-nav="daily"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5.500h14v14.500H5zM5 10h14M9 3.500v4M15 3.500v4M9 14.700l2.200 2.100 4-4"/></svg><span>تدريب اليوم</span></a><a href="#dict" data-nav="dict"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4.500h10.500a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10.500M9 8.500h5.500"/></svg><span>القاموس</span></a><a href="#sheets" data-nav="sheets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8.500L19 7.500V21H6zM9.500 12h6M9.500 16h6"/></svg><span>أوراق العمل</span></a><a href="#progress" data-nav="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg><span>أنا</span></a></nav>
+<dialog id="findDlg"><div class="fd"><div class="fdt"><input id="fq" type="search" placeholder="اكتب اسم درس أو كلمة" aria-label="ابحث عن درس أو كلمة" autocomplete="off"><button type="button" class="ic" data-close aria-label="إغلاق">✕</button></div><div id="fr"></div></div></dialog>
+<dialog id="wordDlg"><div id="wd"></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="fbDlg"><form class="dlg" id="fbForm" method="dialog">
   <h3>شاركنا رأيك</h3>
@@ -471,7 +478,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js"></script>
-<script src="tools.js?v=5"></script>
+<script src="tools.js?v=20261223b"></script>
 <script src="config.js?v=5"></script>
 <script>
 (() => {
@@ -540,7 +547,7 @@ const isSub = () => S.sub && S.sub > new Date();
 const canSol = () => STATIC || (S.solOn && isSub()) || S.admin;
 const canQ = () => STATIC || S.qOn || S.admin;
 
-function mergeProg(r) { for (const k in r) S.prog[k] = Object.assign({}, r[k], S.prog[k] || {}); }
+function mergeProg(r) { for (const k in r) { const a = r[k], b = S.prog[k]; S.prog[k] = k.startsWith('_t') && a && b ? ((a.d || 0) > (b.d || 0) ? a : b) : Object.assign({}, a, b || {}); } }
 let saveT = null;
 function saveProg(now) {
   store.set('jm_prog', JSON.stringify(S.prog));
@@ -596,7 +603,8 @@ async function loadImg(im) {
   return S.imgs[im];
 }
 
-function plain(t) { return esc(t).replace(/[A-Za-z0-9][A-Za-z0-9+\-−×÷=<>≤≥≠()\[\].,/^²³√%°'πσ| ]*[A-Za-z0-9)\]²³°%]|[A-Za-z0-9]/g, m => `<span dir="ltr">${m}</span>`); }
+function plain(t) { return String(t).split(/(<\/?b>)/).map(p => /^<\/?b>$/.test(p) ? p : plain1(p)).join(''); }
+function plain1(t) { return esc(t.replace(/[A-Za-z0-9][A-Za-z0-9+\-−×÷=<>≤≥≠()\[\].,/^²³√%°'πσ| ]*[A-Za-z0-9)\]²³°%]|[A-Za-z0-9]/g, m => '\u0001' + m + '\u0002')).replace(/\u0001/g, '<span dir="ltr">').replace(/\u0002/g, '</span>'); }
 function rich(t) { return String(t ?? '').split(/(\$[^$]+\$)/).map(p => p.length > 2 && p[0] === '$' && p.endsWith('$') ? `<span class="tx" data-t="${esc(p.slice(1, -1))}"></span>` : plain(p)).join(''); }
 function tex(el) {
   if (!window.katex) { el.querySelectorAll('[data-t]').forEach(s => { if (!s.textContent) s.textContent = s.dataset.t; }); return; }
@@ -611,7 +619,7 @@ function solHTML(items) {
 function renderBar() {
   const w = $('#who'), lb = $('#loginBtn'), sb = $('#subBtn');
   if (S.user) {
-    const tag = S.admin ? '<span class="badge">مشرف</span>' : (isSub() ? `<span class="badge">مشترك حتى ${S.sub.toLocaleDateString('ar-JO')}</span>` : '');
+    const tag = S.admin ? '<span class="badge">مشرف</span>' : (isSub() ? `<span class="badge">مشترك حتى ${S.sub.toLocaleDateString('ar-JO-u-nu-latn')}</span>` : '');
     w.innerHTML = `${esc(S.user.displayName || S.user.email || '')} ${tag}` + (S.admin ? ' <a href="#admin">لوحة التحكم</a>' : '');
     lb.textContent = 'خروج';
   } else { w.textContent = ''; lb.textContent = 'تسجيل الدخول'; }
@@ -657,16 +665,6 @@ function adSlot() {
 function pushAds() { if (window.adsbygoogle) document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(() => { try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { } }); }
 
 function setNav(n) { document.querySelectorAll('[data-nav]').forEach(a => a.setAttribute('aria-current', a.dataset.nav === n ? 'page' : 'false')); document.querySelectorAll('.dd.open').forEach(d => { d.classList.remove('open'); d.firstElementChild.setAttribute('aria-expanded', 'false'); }); }
-function buildMenus() {
-  document.querySelectorAll('.dd').forEach(dd => {
-    const kind = dd.dataset.dd;
-    dd.querySelector('.menu').innerHTML = S.data.grades.map(G => `<a role="menuitem" href="#${kind}-${G.id}"><i style="background:${GC[G.id]}"></i>${GSHORT[G.id]}</a>`).join('');
-    const b = dd.firstElementChild;
-    b.onclick = e => { e.stopPropagation(); const o = !dd.classList.contains('open'); document.querySelectorAll('.dd.open').forEach(d => { d.classList.remove('open'); d.firstElementChild.setAttribute('aria-expanded', 'false'); }); dd.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); };
-  });
-  document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(d => { d.classList.remove('open'); d.firstElementChild.setAttribute('aria-expanded', 'false'); }));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')); });
-}
 let IDX = null;
 const norm = t => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
 function searchIdx() {
@@ -674,73 +672,7 @@ function searchIdx() {
   IDX = S.data.grades.flatMap(lessonsOf).map(x => ({ x, t: norm([x.L.t, x.U.t, GSHORT[x.G.id], ...new Set(x.L.q.map(q => q.sk))].join(' ')) }));
   return IDX;
 }
-function wireSearch(inp, box) {
-  const run = () => {
-    const q = norm(inp.value.trim()); if (q.length < 2) { box.hidden = true; return; }
-    const words = q.split(/\s+/);
-    const hits = searchIdx().filter(r => words.every(w => r.t.includes(w))).slice(0, 12);
-    box.hidden = false;
-    box.innerHTML = hits.length ? hits.map(({ x }) => `<a href="#n-${x.key}"><i style="background:${GC[x.G.id]}"></i><b>${esc(x.L.t)}</b><small>${GSHORT[x.G.id]} · ${TN[x.T.t]} · الوحدة ${x.U.u}: ${esc(x.U.t)}</small><span>${x.L.q.length} سؤالًا</span></a>`).join('') : '<div class="none">لا نتائج. جرّب كلمة أخرى مثل «المتباينات» أو «التكامل».</div>';
-  };
-  inp.addEventListener('input', run); inp.addEventListener('focus', run);
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = box.querySelector('a'); if (a) location.hash = a.getAttribute('href').slice(1); } if (e.key === 'Escape') box.hidden = true; });
-  document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== inp) box.hidden = true; });
-}
 function gradeStats(G) { let tot = 0, done = 0, ok = 0, pa = 0, no = 0; for (const x of lessonsOf(G)) { const s = lessonStats(x.key, x.L); tot += s.total; done += s.done; ok += s.ok; pa += s.pa; no += s.no; } return { total: tot, done, ok, pa, no }; }
-
-function fmtStat(k) { const v = window.JMT && JMT.stats[k]; return v == null ? '…' : Number(v).toLocaleString('ar-JO'); }
-function viewHome() {
-  setNav(''); setGC(null);
-  const all = S.data.grades.flatMap(lessonsOf);
-  const nq = all.reduce((a, x) => a + x.L.q.length, 0);
-  const courses = S.data.grades.map(G => { const st = gradeStats(G); return `<a class="course" href="#g-${G.id}" style="--gc:${GC[G.id]}" data-n="${G.id.replace('B', '')}"><b>${GSHORT[G.id]}</b><span>${lessonsOf(G).length} درسًا · ${st.total} سؤالًا</span>${st.done ? pbar(st) : ''}</a>`; }).join('');
-  $('#app').innerHTML = `<section class="heroband"><div class="wrap">
-      <h1>رياضيات المنهاج الأردني، <em>مرتّبة لتراجع بذكاء</em></h1>
-      <p>ملخصات لكل درس، وأسئلة الكتاب مصنّفة من السهل إلى التحدّي مع الحل النموذجي، واختبارات تبنيها بنفسك، ولوحة تبيّن أين تحتاج المراجعة.</p>
-      <div class="search"><input id="q" type="search" placeholder="ابحث عن درس أو مهارة… مثل: قاعدة السلسلة، المتباينات، الربيعيات" aria-label="ابحث عن درس أو مهارة" autocomplete="off"><div class="results" id="qr" hidden></div></div>
-      <div class="qstats"><div><b>${S.data.grades.length}</b><span>صفوف ومسارات</span></div><div><b>${all.length}</b><span>درسًا بملخص</span></div><div><b>${nq.toLocaleString('ar-JO')}</b><span>سؤالًا مصنّفًا</span></div><div class="stat-live"><b data-stat="users">${fmtStat('users')}</b><span>طالبًا استخدم الموقع</span></div><div class="stat-live"><b data-stat="solved">${fmtStat('solved')}</b><span>سؤالًا حُلّ على الموقع</span></div></div>
-    </div></section>
-    <div class="wrap pull"><div class="courses">${courses}</div>
-    <section class="sec"><h2>أدوات المراجعة</h2><div class="tools">
-      <a class="tool" href="#notes"><i style="background:var(--g11)">م</i><b>الملخصات</b><span>القواعد والتعريفات وأمثلة محلولة لكل درس، مع الأخطاء الشائعة.</span></a>
-      <a class="tool" href="#questions"><i style="background:var(--g10)">س</i><b>أسئلة التدريب</b><span>أسئلة كتاب الطالب وكتاب التمارين حسب المستوى، مع تصحيح ذاتي.</span></a>
-      <a class="tool" href="#min"><i style="background:var(--g12)">و</i><b>الأسئلة الوزارية – التوجيهي</b><span>أسئلة امتحانات الوزارة 2023–2026 للفرع العلمي، حسب الموضوع والسنة والصعوبة، مع الحلول.</span></a>
-      <a class="tool" href="#test"><i style="background:var(--g8)">ا</i><b>اختبار مخصّص</b><span>اختر الدروس والمستوى والوقت، وابدأ اختبارًا مؤقّتًا.</span></a>
-      <a class="tool" href="#progress"><i style="background:var(--g9)">ق</i><b>نقاط القوة والضعف</b><span>نسبة إتقانك لكل درس، وأين تبدأ المراجعة.</span></a>
-    </div></section>
-    <section class="sec"><h2>قريبًا</h2><div class="courses">${['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'].map(n => `<div class="course off" aria-disabled="true"><b>الصف ${n}</b><span>قريبًا</span></div>`).join('')}</div></section></div>`;
-  wireSearch($('#q'), $('#qr'));
-}
-
-function viewCourse(gid, mode) {
-  const G = G_(gid); S.grade = G.id; store.set('jm_grade', G.id);
-  setNav(mode || ''); setGC(G.id);
-  const T = G.terms.find(t => t.t === S.term) || G.terms[0]; S.term = T.t;
-  const st = gradeStats(G);
-  const units = T.units.map((U, ui) => {
-    const ls = U.l.map(L => {
-      const key = `${G.id}-${T.t}-${U.u}-${L.n}`; const s = lessonStats(key, L);
-      return `<div class="lrow"><div class="lt">${L.n}. ${esc(L.t)}<small>${L.q.length} سؤالًا${s.done ? ` · أنجزت ${s.done}` : ''}</small></div>
-        <div class="acts"><a class="btn ghost" href="#n-${key}">الملخص</a><a class="btn" href="#q-${key}">الأسئلة</a></div>${pbar(s)}</div>`;
-    }).join('');
-    const us = U.l.reduce((a, L) => { const s = lessonStats(`${G.id}-${T.t}-${U.u}-${L.n}`, L); a.t += s.total; a.d += s.done; return a; }, { t: 0, d: 0 });
-    return `<details class="unit" ${ui === 0 || mode ? 'open' : ''}><summary><span class="un">الوحدة ${U.u}</span><span class="ut">${esc(U.t)}</span><span class="pct">${us.d}/${us.t}</span></summary>${ls}</details>`;
-  }).join('');
-  $('#app').innerHTML = `<div class="wrap">
-    <div class="chead"><div><div class="crumb"><a href="#home">الرئيسية</a> · ${mode === 'notes' ? 'الملخصات' : mode === 'questions' ? 'أسئلة التدريب' : 'الصف'}</div><h1>${GSHORT[G.id]}</h1></div>
-      <div class="tabs" role="group" aria-label="الصف">${S.data.grades.map(x => `<a href="#${mode ? mode + '-' : 'g-'}${x.id}" aria-current="${x.id === G.id ? 'page' : 'false'}">${GSHORT[x.id].replace('التوجيهي – ', 'توجيهي ')}</a>`).join('')}</div></div>
-    <div class="tabs" style="margin-bottom:14px">${G.terms.map(x => `<button data-term="${x.t}" aria-pressed="${x.t === T.t}">${TN[x.t]}</button>`).join('')}</div>
-    <div class="cgrid"><div>${units}</div>
-      <aside class="side">
-        <div class="card"><h3>تقدّمك في ${GSHORT[G.id]}</h3><p>أنجزت ${st.done} من ${st.total} سؤالًا.</p>${pbar(st)}
-          <div class="legend" style="margin-top:8px"><span><i style="background:var(--easy)"></i>صحيح</span><span><i style="background:var(--med)"></i>جزئيًا</span><span><i style="background:var(--hard)"></i>خطأ</span></div></div>
-        <div class="card"><h3>اختبار مخصّص</h3><p>اختر دروسًا من هذا الصف والمستوى والوقت.</p><a class="btn pri" href="#test">ابنِ اختبارًا</a></div>
-        <div class="card"><h3>نقاط القوة والضعف</h3><p>أضعف دروسك أولًا، مع روابط المراجعة.</p><a class="btn" href="#progress">افتح اللوحة</a></div>
-        ${adSlot()}
-      </aside></div></div>`;
-  document.querySelectorAll('[data-term]').forEach(b => b.onclick = () => { S.term = b.dataset.term; viewCourse(gid, mode); });
-  pushAds();
-}
 
 function lessonToc(f, kind) {
   const { G, T } = f;
@@ -748,17 +680,17 @@ function lessonToc(f, kind) {
 }
 function neighbours(f) { const all = lessonsOf(f.G); const i = all.findIndex(x => x.key === f.key); return [all[i - 1], all[i + 1]]; }
 function lessonHead(f, kind) {
-  const { G, T, U, L } = f;
-  return `<div class="lhead"><div class="crumb"><a href="#home">الرئيسية</a> · <a href="#g-${G.id}">${GSHORT[G.id]}</a> · ${TN[T.t]} · الوحدة ${U.u}: ${esc(U.t)}</div>
-    <h1>الدرس ${L.n}: ${esc(L.t)}</h1>
-    <div class="tabs"><a href="#n-${f.key}" aria-current="${kind === 'n' ? 'page' : 'false'}">الملخص</a><a href="#q-${f.key}" aria-current="${kind === 'q' ? 'page' : 'false'}">أسئلة التدريب (${L.q.length})</a><a href="#w-${f.key}" aria-current="${kind === 'w' ? 'page' : 'false'}">ورقة عمل</a></div></div>`;
+  const { G, T, U, L } = f, tab = (k, h, t) => `<a href="#${h}-${f.key}" aria-current="${kind === k ? 'page' : 'false'}">${t}</a>`;
+  return `<div class="lhead"><div class="crumb"><a href="#g-${G.id}">${GSHORT[G.id]}</a> · ${TN[T.t]} · الوحدة ${U.u}: ${esc(U.t)} · الدرس ${L.n}</div>
+    <h1>${esc(L.t)}</h1>
+    <div class="tabs">${tab('n', 'n', 'الشرح')}${tab('q', 'q', `الأسئلة <small>${L.q.length}</small>`)}${tab('w', 'w', 'ورقة عمل')}</div></div>`;
 }
 function mistakesBox(L) {
   if (!L.m || !L.m.length) return '';
   return `<div class="mist"><h3>أخطاء شائعة في هذا الدرس</h3><ul>${L.m.map(m => `<li>${m.h.replace(/<span class=m dir=ltr>/g, '<span class="mm" dir="ltr">')}${m.tm ? '<span class="tm">TIMSS</span>' : ''}</li>`).join('')}</ul></div>`;
 }
 function noteBlocks(n) {
-  if (!n) return '<div class="empty">الملخص غير متوفر بعد.</div>';
+  if (!n) return '<div class="empty">الشرح غير متوفر بعد.</div>';
   return `<div class="note"><p class="ov">${rich(n.overview)}</p>${(n.blocks || []).map(b => {
     if (b.t === 'h') return `<h3>${rich(b.x)}</h3>`;
     if (b.t === 'p') return `<p>${rich(b.x)}</p>`;
@@ -770,39 +702,41 @@ function noteBlocks(n) {
     return '';
   }).join('')}${exMore(n.ex)}</div>`;
 }
+const LVX = { med: 'medium', chal: 'challenge' };
+const cleanQ = q => String(q || '').replace(/^\s*سؤال بنمط الوزارة:\s*/, '');
+function stepsHTML(st) { return `<ol class="steps">${st.map(([m, r], i) => `<li hidden><i>${i + 1}</i><div>${r ? `<p>${rich(r)}</p>` : ''}<div class="mth hw" data-t="\\displaystyle ${esc(m)}"></div></div></li>`).join('')}</ol>`; }
 function exHTML(b) {
-  const st = b.steps || [];
-  return `<div class="ex" data-ex="0">${b.lv && LVN[{ med: 'medium', chal: 'challenge' }[b.lv] || b.lv] ? `<span class="pill lvp ${LVN[{ med: 'medium', chal: 'challenge' }[b.lv] || b.lv][1]}">${LVN[{ med: 'medium', chal: 'challenge' }[b.lv] || b.lv][0]}</span>` : ''}<div class="eq">${rich(b.q)}</div>${b.opts ? `<ol class="exo">${b.opts.map((o, k) => `<li data-ok="${k === b.ok ? 1 : 0}"><b>${'أبجد'[k]})</b> ${rich(o)}</li>`).join('')}</ol>` : ''}
-    <div class="st exsteps">${st.map(([m, r]) => `<div class="mth" data-t="${esc(m)}"></div><div class="exr">${rich(r)}</div>`).join('')}</div>
-    <div class="exa" hidden style="margin-top:6px"><b>الإجابة:</b> ${rich(b.a)}</div>
-    <div class="exbar"><button type="button" class="btn pri" data-exn>${st.length ? 'اعرض الحل خطوة بخطوة' : 'أظهر الإجابة'}</button>${st.length > 1 ? '<button type="button" class="btn" data-exall>كل الخطوات</button>' : ''}<button type="button" class="btn" data-exhide hidden>إخفاء الحل</button></div></div>`;
+  const st = b.steps || [], lv = LVN[LVX[b.lv] || b.lv];
+  return `<div class="ex" data-ex="0">${lv ? `<span class="pill lvp ${lv[1]}">${lv[0]}</span>` : ''}<div class="eq">${rich(cleanQ(b.q))}</div>${b.opts ? `<ol class="exo">${b.opts.map((o, k) => `<li data-ok="${k === b.ok ? 1 : 0}"><b>${'أبجد'[k]})</b> ${rich(o)}</li>`).join('')}</ol>` : ''}
+    ${stepsHTML(st)}<div class="exa" hidden><b>الجواب:</b> ${rich(b.a)}</div>
+    <div class="exbar"><button type="button" class="btn pri" data-exn>${st.length ? 'أظهر الحل خطوة خطوة' : 'أظهر الجواب'}</button>${st.length > 1 ? '<button type="button" class="btn" data-exall>كل الخطوات</button>' : ''}<button type="button" class="btn" data-exhide hidden>أخفِ الحل</button></div></div>`;
 }
 function exMore(ex) {
   if (!ex || !ex.length) return '';
-  return `<h2 class="exh">أمثلة محلولة متدرّجة (${ex.length})</h2><p class="ov" style="font-size:14px">حاول حلّ كل مثال بنفسك أولًا، ثم اعرض الحل خطوة بخطوة.</p>${ex.map(exHTML).join('')}`;
+  return `<h2 class="exh">أمثلة من السهل إلى الصعب</h2><p class="exl">حاول أن تحل كل مثال على ورقة، ثم افتح الحل.</p>${ex.map(exHTML).join('')}`;
 }
 function wireEx(root) {
   root.querySelectorAll('.ex[data-ex]').forEach(ex => {
-    const sts = [...ex.querySelectorAll('.exsteps .mth')], rs = [...ex.querySelectorAll('.exsteps .exr')];
-    const nb = ex.querySelector('[data-exn]'), ab = ex.querySelector('[data-exall]'), hb = ex.querySelector('[data-exhide]'), ans = ex.querySelector('.exa');
-    const show = n => { ex.dataset.ex = n; sts.forEach((m, k) => { m.classList.toggle('on', k < n); rs[k].classList.toggle('on', k < n); }); const done = n > 0 && n >= sts.length; ans.hidden = !done;
+    const sts = [...ex.querySelectorAll('.steps>li')], q = s => ex.querySelector(s);
+    const nb = q('[data-exn]'), ab = q('[data-exall]'), hb = q('[data-exhide]'), ans = q('.exa');
+    const show = n => { ex.dataset.ex = n; sts.forEach((m, k) => m.hidden = k >= n); JM.fitM(ex); const done = n > 0 && n >= sts.length; ans.hidden = !done;
       ex.querySelectorAll('.exo li').forEach(li => li.classList.toggle('right', done && li.dataset.ok === '1'));
-      nb.hidden = done; if (ab) ab.hidden = done; hb.hidden = n === 0; nb.textContent = n === 0 ? 'اعرض الحل خطوة بخطوة' : `الخطوة التالية (${n + 1} من ${sts.length})`; };
+      nb.hidden = done; if (ab) ab.hidden = done; hb.hidden = n === 0; nb.textContent = n === 0 ? 'أظهر الحل خطوة خطوة' : `الخطوة التالية (${n + 1} من ${sts.length})`; };
     nb.onclick = () => show(sts.length ? +ex.dataset.ex + 1 : 1);
     if (ab) ab.onclick = () => show(sts.length);
     hb.onclick = () => show(0);
   });
 }
 async function viewNotes(key) {
-  const f = findLesson(key); if (!f) return viewCourse(S.grade, 'notes');
-  setNav('notes'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id);
+  const f = findLesson(key); if (!f) return JM.grade(S.grade);
+  setNav('home'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id); JM.opened(f);
   const [prev, next] = neighbours(f);
-  $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'n')}<div class="lgrid"><div id="nb"><div class="empty">جارٍ تحميل الملخص…</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
+  $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'n')}<div class="lgrid"><div id="nb"><div class="empty">لحظة، نفتح الدرس…</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
   const notes = await loadNotes(f.G.id);
   if (location.hash.slice(1) !== 'n-' + key) return;
   $('#nb').innerHTML = noteBlocks(notes[key]) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
-    + `<div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}<a class="btn pri" href="#q-${key}">تدرّب على أسئلة الدرس</a>${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
-  tex($('#nb')); wireEx($('#nb')); pushAds();
+    + `<div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}<a class="btn pri" href="#q-${key}">أسئلة الدرس</a>${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
+  tex($('#nb')); wireEx($('#nb')); JM.afterNotes($('#nb'), f); pushAds();
 }
 
 function qCard(f, q, i, num, opts = {}) {
@@ -812,7 +746,7 @@ function qCard(f, q, i, num, opts = {}) {
     : S.solOn ? `<button class="btn" data-subq>الحل للمشتركين</button>` : `<span class="lock">الحلول قريبًا</span>`;
   return `<article class="q ${lc}"><div class="qh"><span class="qn">سؤال ${num}</span><span class="pill">${ln}</span>
       <span class="qref">${BK[q.b]} · ص ${q.p} · س ${esc(q.q)}${q.pt === 2 ? ' (تابع)' : ''}</span>${opts.lesson ? `<span class="qref">· ${esc(opts.lesson)}</span>` : ''}<span class="qsk">${esc(q.sk)}</span></div>
-    <div class="qb">${q.tl && window.JMT ? `<div class="qneed"><span>تحتاج للحل:</span>${JMT.chips(q.tl)}</div>` : ''}${canQ() ? `<div class="qimg" data-im="${q.im}"><div class="qph">جارٍ تحميل السؤال…</div></div>` : `<div class="qph">افتح ${BK[q.b]} صفحة ${q.p}، السؤال ${esc(q.q)}.</div>`}
+    <div class="qb">${q.tl && window.JMT ? `<div class="qneed"><span>تحتاج للحل:</span>${JMT.chips(q.tl)}</div>` : ''}${canQ() ? `<div class="qimg" data-im="${q.im}" data-page="${esc(`افتح ${BK[q.b]}، صفحة ${q.p}، السؤال ${q.q}.`)}"><div class="qph">لحظة…</div></div>` : `<div class="qph">افتح ${BK[q.b]} صفحة ${q.p}، السؤال ${esc(q.q)}.</div>`}
       ${S.ansOpen.has(id) ? `<div class="ansbox" data-ansbox="${id}" data-mkk="${f.key}|${q.im}"${opts.noReveal ? ' data-norev="1"' : ''}><div class="qph">جارٍ التحميل…</div></div>` : ''}
       ${opened ? `<div class="sol hw" data-solbox="${id}">جارٍ تحميل الحل…</div>` : ''}</div>
     <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${solBtn}<button type="button" class="lnk" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
@@ -821,7 +755,7 @@ function qCard(f, q, i, num, opts = {}) {
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="0" aria-pressed="${p === 0}">خطأ</button></div></article>`;
 }
 function hydrateQs(root) {
-  root.querySelectorAll('.qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); el.innerHTML = src ? `<img src="${src}" alt="السؤال من الكتاب" loading="lazy">` : '<div class="qph">صورة السؤال غير متوفرة بعد.</div>'; });
+  root.querySelectorAll('.qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); JM.pic(el, src, 'السؤال من الكتاب'); });
   root.querySelectorAll('[data-solbox]').forEach(async el => {
     const [key, i] = el.dataset.solbox.split(':');
     try { const s = await loadSol(key); el.innerHTML = s && s[i] ? solHTML(s[i]) : 'الحل غير متوفر بعد.'; tex(el); } catch (e) { el.textContent = 'تعذّر تحميل الحل.'; }
@@ -871,8 +805,8 @@ async function fillAns(box) {
   });
 }
 function viewQuestions(key) {
-  const f = findLesson(key); if (!f) return viewCourse(S.grade, 'questions');
-  setNav('questions'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id);
+  const f = findLesson(key); if (!f) return JM.grade(S.grade);
+  setNav('home'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id); JM.opened(f);
   const L = f.L; const cnt = k => L.q.filter(q => q.lv === k).length;
   const order = L.q.map((q, i) => ({ q, i })).filter(x => S.lv === 'all' || x.q.lv === S.lv)
     .sort((a, b) => LV.findIndex(l => l[0] === a.q.lv) - LV.findIndex(l => l[0] === b.q.lv));
@@ -885,7 +819,7 @@ function viewQuestions(key) {
       ${LV.map(([k, nm, c]) => cnt(k) ? `<button class="lv ${c}" data-lv="${k}" aria-pressed="${S.lv === k}">${nm} ${cnt(k)}</button>` : '').join('')}</div>
       <div class="qs">${body || '<div class="empty">لا أسئلة بهذا المستوى.</div>'}</div>
       <div class="pn">${prev ? `<a class="btn" href="#q-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#q-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>
-    </div><aside class="side"><div class="card"><h3>تقدّمك في الدرس</h3><p>أنجزت ${st.done} من ${st.total}${st.score !== null ? ` · الإتقان ${Math.round(st.score * 100)}%` : ''}.</p>${pbar(st)}<p style="margin-top:10px"><a href="#n-${key}">راجع الملخص أولًا</a></p></div>${lessonToc(f, 'q')}</aside></div></div>`;
+    </div><aside class="side"><div class="card"><h3>تقدّمك في الدرس</h3><p>أنجزت ${st.done} من ${st.total}${st.score !== null ? ` · الإتقان ${Math.round(st.score * 100)}%` : ''}.</p>${pbar(st)}<p style="margin-top:10px"><a href="#n-${key}">اقرأ الشرح أولًا</a></p></div>${lessonToc(f, 'q')}</aside></div></div>`;
   document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.lv = b.dataset.lv; viewQuestions(key); });
   hydrateQs($('#app')); pushAds();
 }
@@ -961,7 +895,7 @@ function viewResult() {
   r.items.forEach(x => { const f = findLesson(x.key); const v = (S.prog[x.key] || {})[f.L.q[x.i].im]; per[x.key] = per[x.key] || { f, s: 0, n: 0, d: 0 }; per[x.key].n++; if (v !== undefined) { sum += v; done++; per[x.key].s += v; per[x.key].d++; } });
   const pct = Math.round(sum / r.items.length * 100);
   const rows = Object.values(per).sort((a, b) => (a.d ? a.s / a.d : -1) - (b.d ? b.s / b.d : -1)).map(p => { const sc = p.d ? p.s / p.d : null; const [lab, cl] = strength({ done: p.d, score: sc });
-    return `<tr><td>${esc(p.f.L.t)}</td><td class="num">${p.d}/${p.n}</td><td><span class="str ${cl}">${lab}</span></td><td><a href="#n-${p.f.key}">الملخص</a> · <a href="#q-${p.f.key}">الأسئلة</a></td></tr>`; }).join('');
+    return `<tr><td>${esc(p.f.L.t)}</td><td class="num">${p.d}/${p.n}</td><td><span class="str ${cl}">${lab}</span></td><td><a href="#n-${p.f.key}">الشرح</a> · <a href="#q-${p.f.key}">الأسئلة</a></td></tr>`; }).join('');
   $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb"><a href="#test">اختبار مخصّص</a> · النتيجة</div><h1>نتيجة الاختبار</h1></div><div class="row"><button class="btn" id="review">راجع الأسئلة والحلول</button><a class="btn pri" href="#test">اختبار جديد</a></div></div>
     <div class="score"><div><b>${pct}%</b><span>الدرجة حسب تقييمك</span></div><div><b>${done}/${r.items.length}</b><span>أسئلة قيّمتها</span></div><div><b>${r.mins}</b><span>دقيقة</span></div></div>
     ${done < r.items.length ? '<p class="crumb">الأسئلة التي لم تقيّمها تُحسب صفرًا في الدرجة.</p>' : ''}
@@ -977,32 +911,32 @@ function viewProgress() {
   const gs = gradeStats(G); const dn = started.reduce((a, x) => a + x.st.done, 0);
   const score = dn ? Math.round(started.reduce((a, x) => a + x.st.score * x.st.done, 0) / dn * 100) : 0;
   const rows = all.slice().sort((a, b) => (a.st.done ? a.st.score : 2) - (b.st.done ? b.st.score : 2)).map(x => { const [lab, cl] = strength(x.st);
-    return `<tr><td>${TN[x.T.t]} · الوحدة ${x.U.u}</td><td>${esc(x.L.t)}</td><td class="num">${x.st.done}/${x.st.total}</td><td class="num">${x.st.done ? Math.round(x.st.score * 100) + '%' : '—'}</td><td><span class="str ${cl}">${lab}</span></td><td><a href="#n-${x.key}">الملخص</a> · <a href="#q-${x.key}">الأسئلة</a></td></tr>`; }).join('');
-  $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb"><a href="#home">الرئيسية</a> · نقاط القوة والضعف</div><h1>نقاط القوة والضعف</h1></div>
+    return `<tr><td>${TN[x.T.t]} · الوحدة ${x.U.u}</td><td>${esc(x.L.t)}</td><td class="num">${x.st.done}/${x.st.total}</td><td class="num">${x.st.done ? Math.round(x.st.score * 100) + '%' : '—'}</td><td><span class="str ${cl}">${lab}</span></td><td><a href="#n-${x.key}">الشرح</a> · <a href="#q-${x.key}">الأسئلة</a></td></tr>`; }).join('');
+  $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb"><a href="#home">الرئيسية</a> · أنا</div><h1>أين أنا الآن؟</h1></div>
       <div class="tabs">${S.data.grades.map(x => `<button data-g="${x.id}" aria-pressed="${x.id === G.id}">${GSHORT[x.id].replace('التوجيهي – ', 'توجيهي ')}</button>`).join('')}</div></div>
     ${S.user ? '' : `<p class="crumb" style="margin-top:0">تقدّمك محفوظ على هذا الجهاز${STATIC ? '' : '. سجّل الدخول ليُحفظ في حسابك ويظهر على كل أجهزتك'}.</p>`}
-    <div class="score"><div><b>${score}%</b><span>متوسط الإتقان</span></div><div><b>${gs.done}/${gs.total}</b><span>أسئلة قيّمتها</span></div><div><b>${started.length}/${all.length}</b><span>دروس بدأتها</span></div><div><b>${window.JMT ? JMT.mySolved().toLocaleString('ar-JO') : 0}</b><span>سؤالًا حللته (كل الصفوف)</span></div></div>
+    <div class="score"><div><b>${score}%</b><span>متوسط الإتقان</span></div><div><b>${gs.done}/${gs.total}</b><span>أسئلة قيّمتها</span></div><div><b>${started.length}/${all.length}</b><span>دروس بدأتها</span></div><div><b>${window.JMT ? JMT.mySolved().toLocaleString('en-US') : 0}</b><span>سؤالًا حللته (كل الصفوف)</span></div></div>
     ${started.length ? `<div class="card" style="margin-bottom:14px"><h3>ابدأ مراجعتك من هنا</h3><p>أضعف ${weak.length} دروس حسب تقييمك:</p><div class="row">${weak.map(x => `<a class="btn" href="#n-${x.key}">${esc(x.L.t)} · ${Math.round(x.st.score * 100)}%</a>`).join('')}</div></div>`
-      : `<div class="card" style="margin-bottom:14px"><h3>لم تبدأ بعد</h3><p>حلّ أسئلة أي درس وقيّم نفسك بـ «صحيح / جزئيًا / خطأ»، وستظهر نقاط قوتك وضعفك هنا.</p><a class="btn pri" href="#questions">ابدأ التدريب</a></div>`}
+      : `<div class="card" style="margin-bottom:14px"><h3>لم تبدأ بعد</h3><p>حلّ أسئلة أي درس وقيّم نفسك بـ «صحيح / جزئيًا / خطأ»، وستظهر نقاط قوتك وضعفك هنا.</p><a class="btn pri" href="#daily">ابدأ تدريب اليوم</a></div>`}
     <div class="tbl"><table><thead><tr><th>الوحدة</th><th>الدرس</th><th>قيّمت</th><th>الإتقان</th><th>المستوى</th><th>راجع</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.grade = b.dataset.g; store.set('jm_grade', S.grade); viewProgress(); });
 }
 
-function viewWorksheet(key) {
-  const f = findLesson(key); if (!f) return viewCourse(S.grade, 'questions');
-  setNav('questions'); setGC(f.G.id);
+function viewBookSheet(key) {
+  const f = findLesson(key); if (!f) return JM.grade(S.grade);
+  setNav('sheets'); setGC(f.G.id);
   const W = S.ws = S.ws || { src: { sb: true, wb: true, ut: true }, lv: { easy: true, medium: true, hard: true, challenge: true }, sol: true, space: 0 };
   const items = f.L.q.map((q, i) => ({ q, i })).filter(x => W.src[x.q.b] !== false && W.lv[x.q.lv])
     .sort((a, b) => ['sb', 'wb', 'ut'].indexOf(a.q.b) - ['sb', 'wb', 'ut'].indexOf(b.q.b) || LV.findIndex(l => l[0] === a.q.lv) - LV.findIndex(l => l[0] === b.q.lv));
   let n = 0, body = '', cur = '';
   for (const x of items) { if (x.q.b !== cur) { cur = x.q.b; body += `<div class="wssec">${BK[cur]}</div>`; } x.num = ++n;
-    body += `<div class="wsq"><div class="n">${n}</div><div><div class="m">${LVN[x.q.lv][0]} · ${BK[x.q.b]} ص ${x.q.p} · س ${esc(x.q.q)}${x.q.tl && window.JMT ? ' · تحتاج: ' + x.q.tl.split('').map(c => JMT.TOOLS[c]).join('، ') : ''}</div><div class="qimg" data-im="${x.q.im}"><div class="qph">جارٍ التحميل…</div></div><div class="space" style="--sp:${W.space}px"></div></div></div>`; }
+    body += `<div class="wsq"><div class="n">${n}</div><div><div class="m">${LVN[x.q.lv][0]} · ${BK[x.q.b]} ص ${x.q.p} · س ${esc(x.q.q)}${x.q.tl && window.JMT ? ' · تحتاج: ' + x.q.tl.split('').map(c => JMT.TOOLS[c]).join('، ') : ''}</div><div class="qimg" data-im="${x.q.im}" data-page="${esc(`افتح ${BK[x.q.b]}، صفحة ${x.q.p}، السؤال ${x.q.q}.`)}"><div class="qph">لحظة…</div></div><div class="space" style="--sp:${W.space}px"></div></div></div>`; }
   const ck = (o, k, l) => `<label><input type="checkbox" data-ws="${o}|${k}" ${(o ? W[o][k] : W[k]) !== false ? 'checked' : ''}> ${l}</label>`;
   $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'w')}
     <div class="wsctl"><b>المصادر:</b>${ck('src', 'sb', BK.sb)}${ck('src', 'wb', BK.wb)}${ck('src', 'ut', BK.ut)}<b>المستويات:</b>${LV.map(([k, nm]) => ck('lv', k, nm)).join('')}${ck('', 'sol', 'الحلول في النهاية')}
       <label>مساحة للحل <select id="wsSp"><option value="0">بدون</option><option value="80">قليلة</option><option value="180">متوسطة</option><option value="320">كبيرة</option></select></label>
       <button class="btn pri" id="wsPrint" type="button">اطبع أو احفظ PDF</button></div>
-    <article class="ws" style="--gc:${GC[f.G.id]}"><div class="wshead"><div><h1>ورقة عمل: ${esc(f.L.t)}</h1><div style="font-size:14px;color:#5a6683">${GSHORT[f.G.id]} · ${TN[f.T.t]} · الوحدة ${f.U.u}: ${esc(f.U.t)} · ${n} سؤالًا</div></div><div class="brand"><b>JO</b>MATH</div></div>
+    <article class="ws" style="--gc:${GC[f.G.id]}"><div class="wshead"><div><h1>أسئلة الكتاب: ${esc(f.L.t)}</h1><div style="font-size:14px;color:#5a6683">${GSHORT[f.G.id]} · ${TN[f.T.t]} · الوحدة ${f.U.u}: ${esc(f.U.t)} · ${n} سؤالًا</div></div><div class="brand"><b>JO</b>MATH</div></div>
       <div class="wsmeta"><span>الاسم:</span><span>الشعبة:</span><span>التاريخ:</span></div>
       ${body || '<div class="empty">لا أسئلة بهذه الخيارات.</div>'}
       ${W.sol && n ? `<section class="wssol"><div class="wssec">الحلول</div><div class="sol hw" id="wsSol">جارٍ تحميل الحلول…</div></section>` : ''}
@@ -1010,8 +944,8 @@ function viewWorksheet(key) {
   $('#wsSp').value = String(W.space);
   document.querySelectorAll('[data-ws]').forEach(c => c.onchange = () => { const [o, k] = c.dataset.ws.split('|'); if (o) W[o][k] = c.checked; else W[k] = c.checked; keepScroll(); });
   $('#wsSp').onchange = e => { W.space = +e.target.value; keepScroll(); };
-  $('#wsPrint').onclick = () => window.print();
-  document.querySelectorAll('.ws .qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); el.innerHTML = src ? `<img src="${src}" alt="السؤال">` : '<div class="qph">صورة السؤال غير متوفرة.</div>'; });
+  $('#wsPrint').onclick = () => JM.print();
+  document.querySelectorAll('.ws .qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); JM.pic(el, src, 'السؤال'); });
   if (W.sol && n) loadSol(key).then(s => { const el = $('#wsSol'); if (!el) return; el.innerHTML = items.map(x => `<div style="break-inside:avoid;margin-bottom:10px"><div class="wssec" style="background:transparent;padding:0;margin:8px 0 2px;font-size:15px">السؤال ${x.num}</div>${s && s[x.i] ? solHTML(s[x.i]) : '<div class="qph">الحل غير متوفر.</div>'}</div>`).join(''); tex(el); }).catch(() => { });
 }
 const YRS = [2026, 2025, 2024, 2023];
@@ -1106,7 +1040,7 @@ async function viewAdmin() {
     const items = fs.docs.map(d => ({ id: d.id, ...d.data() })); const nNew = items.filter(x => x.status !== 'done').length;
     const rated = items.filter(x => x.rating); const avg = rated.length ? (rated.reduce((a, x) => a + x.rating, 0) / rated.length).toFixed(1) : '-';
     $('#adm').innerHTML = `<div class="score" style="margin:16px 0"><div><b>${us.size}</b><span>طالبًا سجّل الدخول</span></div><div><b>${items.length}</b><span>ملاحظة</span></div><div><b>${nNew}</b><span>جديدة</span></div><div><b>${avg}</b><span>متوسط التقييم من 5</span></div></div>
-      <div class="fbl">${items.map(x => `<div class="fbi${x.status === 'done' ? ' done' : ''}"><div class="h"><b>${esc(x.name || x.email)}</b><span>${esc(x.email)}</span><span class="pill">${esc(FBT[x.type] || x.type)}</span>${x.rating ? `<span class="st">${'★'.repeat(x.rating)}${'☆'.repeat(5 - x.rating)}</span>` : ''}<span>${x.createdAt ? x.createdAt.toDate().toLocaleString('ar-JO') : ''}</span><span class="spacer"></span><button class="btn" data-done="${x.id}" data-v="${x.status === 'done' ? 'new' : 'done'}">${x.status === 'done' ? 'إعادة فتح' : 'تمّت المعالجة'}</button></div>
+      <div class="fbl">${items.map(x => `<div class="fbi${x.status === 'done' ? ' done' : ''}"><div class="h"><b>${esc(x.name || x.email)}</b><span>${esc(x.email)}</span><span class="pill">${esc(FBT[x.type] || x.type)}</span>${x.rating ? `<span class="st">${'★'.repeat(x.rating)}${'☆'.repeat(5 - x.rating)}</span>` : ''}<span>${x.createdAt ? x.createdAt.toDate().toLocaleString('en-US') : ''}</span><span class="spacer"></span><button class="btn" data-done="${x.id}" data-v="${x.status === 'done' ? 'new' : 'done'}">${x.status === 'done' ? 'إعادة فتح' : 'تمّت المعالجة'}</button></div>
         ${x.q ? `<div style="font-size:13px;margin-bottom:4px">السؤال: <a href="${esc(x.page)}">${esc(x.q)}</a></div>` : `<div style="font-size:12px;color:var(--muted)">الصفحة: <a href="${esc(x.page)}">${esc(x.page)}</a></div>`}
         <div class="m">${esc(x.msg)}</div></div>`).join('') || '<div class="empty">لا ملاحظات بعد.</div>'}</div>`;
     document.querySelectorAll('[data-done]').forEach(b => b.onclick = async () => { await db.collection('feedback').doc(b.dataset.done).update({ status: b.dataset.v }); viewAdmin(); });
@@ -1117,31 +1051,29 @@ function render() {
   clearInterval(S.tick);
   const h = location.hash.slice(1) || 'home';
   let m;
-  if (h === 'home') return viewHome();
-  if ((m = h.match(/^g-(.+)$/))) return viewCourse(m[1]);
-  if (h === 'notes') return viewCourse(S.grade, 'notes');
-  if ((m = h.match(/^notes-(.+)$/))) return viewCourse(m[1], 'notes');
-  if (h === 'questions') return viewCourse(S.grade, 'questions');
-  if ((m = h.match(/^questions-(.+)$/))) return viewCourse(m[1], 'questions');
+  document.body.classList.remove('notools');
+  for (const [re, fn] of JM.routes) if ((m = h.match(re))) return fn(...m.slice(1));
   if ((m = h.match(/^n-(.+)$/))) return viewNotes(m[1]);
-  if ((m = h.match(/^w-(.+)$/))) return viewWorksheet(m[1]);
+  if ((m = h.match(/^wb-(.+)$/))) return viewBookSheet(m[1]);
   if ((m = h.match(/^q-(.+)$/))) { if (S.lastQ !== m[1]) { S.lv = 'all'; S.lastQ = m[1]; } return viewQuestions(m[1]); }
   if (h === 'min') return viewMin();
   if (h === 'admin') return viewAdmin();
   if (h === 'test') return viewTest();
   if (h === 'run') return viewRun();
-  if (h === 'progress') return viewProgress();
-  viewHome();
+  if (h === 'progress') { viewProgress(); return JM.afterMe(); }
+  JM.home();
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
 if (C.adsense && C.adsense.client) { const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(C.adsense.client); document.head.appendChild(s); }
 if (C.booksUrl) $('#booksLink').href = C.booksUrl;
-if (window.JMT) JMT.initCounters();
-fetch('data.json').then(r => r.json()).then(d => { S.data = d; buildMenus(); if (!S.data.grades.find(g => g.id === S.grade)) S.grade = '8'; renderBar(); render(); })
-  .catch(() => { $('#app').innerHTML = '<div class="wrap empty">تعذّر تحميل بيانات الدروس. أعد تحميل الصفحة.</div>'; });
+const JM = window.JM = { S, C, $, store, esc, rich, tex, cleanQ, stepsHTML, exHTML, wireEx, G_, lessonsOf, findLesson, neighbours, loadNotes, loadSol, loadImg, lessonStats, gradeStats, pbar, saveProg, setNav, setGC, norm, searchIdx, toast, lessonHead, render, GSHORT, TN, LV, LVN, LVX, STATIC, routes: [] };
+if (window.JMT && !window.JM_PREVIEW) JMT.initCounters();
+window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r.json()).then(d => { S.data = d; if (!S.data.grades.find(g => g.id === S.grade)) S.grade = '8'; renderBar(); render(); })
+  .catch(() => { $('#app').innerHTML = '<div class="wrap empty">لم تفتح بيانات الدروس. أعد تحميل الصفحة.</div>'; }));
 })();
 </script>
+<script src="pages.js?v=20261223b"></script>
 
 </body>
 </html>

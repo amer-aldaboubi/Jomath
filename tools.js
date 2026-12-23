@@ -91,7 +91,7 @@ const CNT = { base: 'https://abacus.jasoncameron.dev' };
 async function hit(key) { try { const r = await fetch(`${CNT.base}/hit/${NS}/${key}`); return (await r.json()).value; } catch (e) { return null; } }
 async function getC(key) { try { const r = await fetch(`${CNT.base}/get/${NS}/${key}`); if (!r.ok) return 0; return (await r.json()).value; } catch (e) { return null; } }
 const stats = { users: null, solved: null, visits: null, listeners: [] };
-function emit() { stats.listeners.forEach(f => f(stats)); document.querySelectorAll('[data-stat]').forEach(el => { const v = stats[el.dataset.stat]; if (v != null) el.textContent = Number(v).toLocaleString('ar-JO'); }); }
+function emit() { stats.listeners.forEach(f => f(stats)); document.querySelectorAll('[data-stat]').forEach(el => { const v = stats[el.dataset.stat]; if (v != null) el.textContent = Number(v).toLocaleString('en-US'); }); }
 async function initCounters() {
   let first = !store.get('jm_uid');
   if (first) store.set('jm_uid', Math.random().toString(36).slice(2));
