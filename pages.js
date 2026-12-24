@@ -14,7 +14,7 @@ const P = k => S.prog[k] || (S.prog[k] = {});
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
 const count = (n, w) => { const r = n % 100; return n === 1 ? w[0] : n === 2 ? w[1] : `${n} ${r >= 3 && r <= 10 ? w[2] : r >= 11 ? w[3] : w[4]}`; };
 const Q_ = ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا', 'سؤال'], L_ = ['درس واحد', 'درسان', 'دروس', 'درسًا', 'درس'], M_ = ['علامة', 'علامتان', 'علامات', 'علامة', 'علامة'];
-const ICON = { left: 'M15 5l-7 7 7 7', ready: 'M5 12.500l4.500 4.500L19 7', rules: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', cards: 'M8 7h12v13H8zM4 16V4h12', sheet: 'M6 3h8.500L19 7.500V21H6zM9.500 12h6M9.500 16h6', speak: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11' };
+const ICON = { game: 'M7 7h10a5 5 0 0 1 5 5.500l-.5 3a2.500 2.500 0 0 1-4.500 1L15.500 15h-7L7 16.500a2.500 2.500 0 0 1-4.500-1L2 12.500A5 5 0 0 1 7 7ZM8 9.500v4M6 11.500h4M15.500 10.500h.01M17.500 12.500h.01', left: 'M15 5l-7 7 7 7', ready: 'M5 12.500l4.500 4.500L19 7', rules: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', cards: 'M8 7h12v13H8zM4 16V4h12', sheet: 'M6 3h8.500L19 7.500V21H6zM9.500 12h6M9.500 16h6', speak: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11' };
 const ico = k => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 
 /* ---------- data ---------- */
@@ -52,7 +52,7 @@ function viewGrades() {
     <div class="side1"><section class="sq" style="display:flex;flex-direction:column;gap:12px"><div><h2 class="t1">هكذا نشرح</h2><p class="say" style="font-size:15px">الصف السابع، العدد النسبي</p></div><p class="t2">${rich('اكتب $0.45$ على صورة كسر.')}</p>
       <ol class="steps">${[['منزلتان بعد الفاصلة، فالمقام 100.', '0.45=\\frac{45}{100}'], ['اقسم البسط والمقام على 5.', '\\frac{45}{100}=\\frac{9}{20}']].map(([r, m], i) => `<li><i>${i + 1}</i><div><p>${r}</p><div class="mth hw" data-t="${m}"></div></div></li>`).join('')}</ol>
       <div class="rowx" style="border-top:1.5px dashed var(--muted);padding-top:12px;margin:0"><p class="t2">${rich('جرّب أنت: $0.6$')}</p><button type="button" class="big hwb" id="try1">أظهر الجواب</button><div class="hw" id="try2" hidden style="font-size:1.4em" data-t="0.6=\\frac{6}{10}=\\frac{3}{5}"></div></div></section></div>
-    <section class="all"><h2 class="t1">ماذا في الموقع؟</h2><ul class="idx">${row('g-' + S.grade, 'الشرح والأمثلة', count(all.length, L_))}${row('g-' + S.grade, 'أسئلة الكتاب', count(nq, Q_))}${row('daily', 'تدريب اليوم', '5 أسئلة كل يوم')}${row('dict', 'القاموس', 'عربي وإنجليزي')}${row('sheets', 'أوراق عمل للطباعة', 'لكل درس')}${row('min', 'الأسئلة الوزارية للتوجيهي', '2023 إلى 2026')}</ul></section></div>`;
+    <section class="all"><h2 class="t1">ماذا في الموقع؟</h2><ul class="idx">${row('g-' + S.grade, 'الشرح والأمثلة', count(all.length, L_))}${row('g-' + S.grade, 'أسئلة الكتاب', count(nq, Q_))}<li><a href="play/"><b>ألعاب الدروس</b><i></i><span>${all.length} لعبة</span></a></li>${row('daily', 'تدريب اليوم', '5 أسئلة كل يوم')}${row('dict', 'القاموس', 'عربي وإنجليزي')}${row('sheets', 'أوراق عمل للطباعة', 'لكل درس')}${row('min', 'الأسئلة الوزارية للتوجيهي', '2023 إلى 2026')}</ul></section></div>`;
   tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
 }
 
@@ -76,7 +76,7 @@ function viewGrade(gid) {
       <section class="o1"><h2 class="t1">أكمل من هنا</h2><a class="go ib" href="#n-${last.key}"><span class="no">${last.L.n}</span><span class="tx1"><b>${esc(bare(last.L.t))}</b><span>الوحدة ${last.U.u}: ${esc(bare(last.U.t))}</span></span>${ico('left').replace('<svg', '<svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round"')}</a></section>
       <section class="o2"><h2 class="t1">تدريب اليوم</h2><p class="say">${done === 5 ? 'أنهيت أسئلة اليوم. نلتقي غدًا.' : '5 أسئلة: من درسك، ومما أخطأت فيه، ومن وحدة سابقة.'}</p><div class="rowx"><div class="five" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => box(today && today.m[today.s[i]], i)).join('')}</div><a class="big${done === 5 ? ' line' : ''}" href="#daily">${done === 0 ? 'ابدأ' : done < 5 ? 'أكمل' : 'نتيجتك'}</a></div></section>
       <section id="wod" class="o4"></section>
-      <section class="o5"><h2 class="t1">أدوات</h2><ul class="idx">${G.id === '12' ? row('min', 'الأسئلة الوزارية', '2023 إلى 2026') : ''}${row('sheets', 'أوراق العمل', 'لكل درس ووحدة')}${row('test', 'اختبار تبنيه بنفسك', 'اختر الدروس والمستوى')}${row('progress', 'أين أنا الآن؟', 'أضعف دروسك أولًا')}</ul></section>
+      <section class="o5"><h2 class="t1">أدوات</h2><ul class="idx"><li><a href="play/#g${G.id}"><b>ألعاب الدروس</b><i></i><span>لعبة لكل درس</span></a></li>${G.id === '12' ? row('min', 'الأسئلة الوزارية', '2023 إلى 2026') : ''}${row('sheets', 'أوراق العمل', 'لكل درس ووحدة')}${row('test', 'اختبار تبنيه بنفسك', 'اختر الدروس والمستوى')}${row('progress', 'أين أنا الآن؟', 'أضعف دروسك أولًا')}</ul></section>
     </div><div class="c2"><section><h2 class="t1">الفهرس</h2><div class="units">${units}</div></section></div></div>`;
   $$('[data-tm]').forEach(b => b.onclick = () => { pick[G.id] = b.dataset.tm; viewGrade(G.id); });
   $$('.un>button').forEach(b => b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; open[ok] = o ? +b.dataset.u : 0;
@@ -218,10 +218,13 @@ function linkWords(root, g, u) {
   }
   return seen.size;
 }
+/** The card that opens the game of the lesson (play/), with the best result on this device. */
+const gameCard = f => { let g = {}; try { g = (JSON.parse(localStorage.play_games || '{}') || {})[f.key] || {}; } catch (e) {}
+  return `<a class="go ib gm" href="play/#${f.key}"><span class="no">${ico('game')}</span><span class="tx1"><b>${g.best ? 'العب مرة ثانية بأرقام جديدة' : 'العب لعبة الدرس'}</b><span>${g.best ? `أفضل نتيجة: ${g.best} من ${g.of} نجمة` : `مهمّات قصيرة، وآخرها ${f.G.id === '7' ? 'من تمارين الدرس' : 'أسئلة من الكتاب'}`}</span></span>${ico('left')}</a>`; };
 JM.afterNotes = (root, f) => {
   $$('.fml .ft[data-t]', root).forEach(el => { el.dataset.fx = el.dataset.t; el.removeAttribute('data-t'); el.classList.add('fx'); }); fitFx(root); JM.fitM(root);
   const u = uid(f), a = (h, i, t, s) => `<a class="big line ib" href="#${h}">${ico(i)}${t}</a>`, pn = root.querySelector('.pn');
-  if (pn) pn.insertAdjacentHTML('beforebegin', `<div class="after">${a('rules-' + u, 'rules', 'ورقة القوانين')}${a('cards-' + u, 'cards', 'بطاقات الوحدة')}${a('w-' + f.key, 'sheet', 'ورقة عمل')}</div>`);
+  if (pn) pn.insertAdjacentHTML('beforebegin', gameCard(f) + `<div class="after">${a('rules-' + u, 'rules', 'ورقة القوانين')}${a('cards-' + u, 'cards', 'بطاقات الوحدة')}${a('w-' + f.key, 'sheet', 'ورقة عمل')}</div>`);
   loadDict().then(() => { if (!root.isConnected || !root.querySelector('.note')) return; if (linkWords(root, f.G.id, u)) root.querySelector('.note').insertAdjacentHTML('afterbegin', '<p class="exl">الكلمة التي تحتها نقاط: اضغط عليها لترى معناها.</p>'); });
 };
 

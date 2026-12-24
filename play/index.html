@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ألعاب الدروس · JOMATH</title>
+<meta name="description" content="لعبة رياضيات لكل درس من الصف السابع إلى الثاني عشر، بأسئلة من الكتاب.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../hw.css">
+<link rel="stylesheet" href="play.css?v=20261224a">
+</head>
+<body>
+<div id="g" hidden>
+  <header><a class="ib" id="bk" href="../" aria-label="ارجع إلى الدرس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b id="ttl"></b><ol id="dots" aria-label="المهمّات"></ol><button class="ib" id="snd" type="button" aria-label="الصوت" aria-pressed="true"></button></header>
+  <main>
+    <div class="pic"><svg id="sc" role="group" aria-label="صورة المهمّة"></svg><div id="ov"></div></div>
+    <section id="pn"></section>
+  </main>
+</div>
+<div id="all" hidden></div>
+<noscript><p style="padding:20px">شغّل JavaScript لتفتح اللعبة.</p></noscript>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="../config.js?v=5"></script>
+<script src="site.js?v=20261224a"></script>
+<script src="play.js?v=20261224a"></script>
+</body>
+</html>

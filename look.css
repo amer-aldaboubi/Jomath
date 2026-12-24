@@ -326,3 +326,8 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
   .pr .rl.tight .rr{padding:.5mm 0}.pr .rl.tight .rr b{font-size:10.6pt;line-height:1.3}.pr .rl.tight .rr .fx{font-size:calc(10.6pt * var(--ps,1))!important;padding:.2mm 0}.pr .rl.tight .rr p,.pr .rl.tight .rr ul{font-size:10pt;line-height:1.35}.pr .rl.tight section{margin-bottom:2.2mm}.pr .rl.tight h2{font-size:14pt;line-height:1.3}
   .pr .rr{padding:1.1mm 0;border-bottom:.2mm solid #aaa}.pr .rr b{font-size:11.6pt;line-height:1.4;color:#000}.pr .rr .fx{font-size:calc(11.6pt * var(--ps,1))!important;padding:.6mm 0}.pr .rr p,.pr .rr ul{font-size:10.8pt;line-height:1.5;color:#000}
 }
+
+/* the game of the lesson */
+.gm{margin-top:22px;max-width:74ch;box-sizing:border-box}.gm .no svg{width:28px;height:28px}
+@media (max-width:420px){.lhead .tabs{gap:4px}.lhead .tabs a{padding:0 10px;font-size:15px}.lhead .tabs small{font-size:12.5px}}
+@media (max-width:345px){.lhead .tabs a{padding:0 7px;font-size:14px}}

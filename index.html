@@ -407,7 +407,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261223b">
+<link rel="stylesheet" href="look.css?v=20261224a">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -683,7 +683,7 @@ function lessonHead(f, kind) {
   const { G, T, U, L } = f, tab = (k, h, t) => `<a href="#${h}-${f.key}" aria-current="${kind === k ? 'page' : 'false'}">${t}</a>`;
   return `<div class="lhead"><div class="crumb"><a href="#g-${G.id}">${GSHORT[G.id]}</a> · ${TN[T.t]} · الوحدة ${U.u}: ${esc(U.t)} · الدرس ${L.n}</div>
     <h1>${esc(L.t)}</h1>
-    <div class="tabs">${tab('n', 'n', 'الشرح')}${tab('q', 'q', `الأسئلة <small>${L.q.length}</small>`)}${tab('w', 'w', 'ورقة عمل')}</div></div>`;
+    <div class="tabs">${tab('n', 'n', 'الشرح')}${tab('q', 'q', `الأسئلة <small>${L.q.length}</small>`)}${tab('w', 'w', 'ورقة عمل')}<a href="play/#${f.key}">لعبة</a></div></div>`;
 }
 function mistakesBox(L) {
   if (!L.m || !L.m.length) return '';
@@ -1073,7 +1073,7 @@ window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r
   .catch(() => { $('#app').innerHTML = '<div class="wrap empty">لم تفتح بيانات الدروس. أعد تحميل الصفحة.</div>'; }));
 })();
 </script>
-<script src="pages.js?v=20261223b"></script>
+<script src="pages.js?v=20261224a"></script>
 
 </body>
 </html>
