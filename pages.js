@@ -41,6 +41,16 @@ const quiet = () => document.body.classList.add('notools');
 const tidy = T => T.replace(/\s+/g, ' ').trim();
 const title = (t, back, backName, extra) => `<div><a class="back" href="#${back}">${backName}</a><h1 class="t0">${t}</h1>${extra || ''}</div>`;
 
+/* ---------- the strip that offers the app: on phones, until the app is installed or the strip is closed ---------- */
+function appBar() {
+  const A = window.APPMODE, o = $('.appbar'); if (o) o.remove();
+  if (!A || A.inApp || A.done || !(A.ios || A.android) || store.get('jm_app') === 'x') return;
+  app.insertAdjacentHTML('afterbegin', '<aside class="appbar" aria-label="تطبيق JOMATH"><img src="icon-192.png" width="46" height="46" alt=""><div><b>تطبيق JOMATH</b><span>أيقونة على شاشتك</span></div><a class="btn pri" href="install.html">ثبّت التطبيق</a><button type="button" class="ic" aria-label="أغلق">✕</button></aside>');
+  $('.appbar a').onclick = e => { if (A.install()) e.preventDefault(); };
+  $('.appbar button').onclick = () => { store.set('jm_app', 'x'); $('.appbar').remove(); };
+}
+document.addEventListener('appmode', () => { if ($('.appbar') && APPMODE.done) $('.appbar').remove(); });
+
 /* ---------- first page: which class ---------- */
 function viewGrades() {
   quiet(); setNav('home'); setGC(null);
@@ -52,8 +62,8 @@ function viewGrades() {
     <div class="side1"><section class="sq" style="display:flex;flex-direction:column;gap:12px"><div><h2 class="t1">هكذا نشرح</h2><p class="say" style="font-size:15px">الصف السابع، العدد النسبي</p></div><p class="t2">${rich('اكتب $0.45$ على صورة كسر.')}</p>
       <ol class="steps">${[['منزلتان بعد الفاصلة، فالمقام 100.', '0.45=\\frac{45}{100}'], ['اقسم البسط والمقام على 5.', '\\frac{45}{100}=\\frac{9}{20}']].map(([r, m], i) => `<li><i>${i + 1}</i><div><p>${r}</p><div class="mth hw" data-t="${m}"></div></div></li>`).join('')}</ol>
       <div class="rowx" style="border-top:1.5px dashed var(--muted);padding-top:12px;margin:0"><p class="t2">${rich('جرّب أنت: $0.6$')}</p><button type="button" class="big hwb" id="try1">أظهر الجواب</button><div class="hw" id="try2" hidden style="font-size:1.4em" data-t="0.6=\\frac{6}{10}=\\frac{3}{5}"></div></div></section></div>
-    <section class="all"><h2 class="t1">ماذا في الموقع؟</h2><ul class="idx">${row('g-' + S.grade, 'الشرح والأمثلة', count(all.length, L_))}${row('g-' + S.grade, 'أسئلة الكتاب', count(nq, Q_))}<li><a href="play/"><b>ألعاب الدروس</b><i></i><span>${all.length} لعبة</span></a></li>${row('daily', 'تدريب اليوم', '5 أسئلة كل يوم')}${row('dict', 'القاموس', 'عربي وإنجليزي')}${row('sheets', 'أوراق عمل للطباعة', 'لكل درس')}${row('min', 'الأسئلة الوزارية للتوجيهي', '2023 إلى 2026')}</ul></section></div>`;
-  tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
+    <section class="all"><h2 class="t1">ماذا في الموقع؟</h2><ul class="idx">${row('g-' + S.grade, 'الشرح والأمثلة', count(all.length, L_))}${row('g-' + S.grade, 'أسئلة الكتاب', count(nq, Q_))}<li><a href="play/"><b>ألعاب الدروس</b><i></i><span>${all.length} لعبة</span></a></li>${row('daily', 'تدريب اليوم', '5 أسئلة كل يوم')}${row('dict', 'القاموس', 'عربي وإنجليزي')}${row('sheets', 'أوراق عمل للطباعة', 'لكل درس')}${row('min', 'الأسئلة الوزارية للتوجيهي', '2023 إلى 2026')}<li class="getapp"><a href="install.html"><b>التطبيق على موبايلك</b><i></i><span>ثبّته في دقيقة</span></a></li></ul></section></div>`;
+  appBar(); tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
 }
 
 /* ---------- the book of one class ---------- */
@@ -78,6 +88,7 @@ function viewGrade(gid) {
       <section id="wod" class="o4"></section>
       <section class="o5"><h2 class="t1">أدوات</h2><ul class="idx"><li><a href="play/#g${G.id}"><b>ألعاب الدروس</b><i></i><span>لعبة لكل درس</span></a></li>${G.id === '12' ? row('min', 'الأسئلة الوزارية', '2023 إلى 2026') : ''}${row('sheets', 'أوراق العمل', 'لكل درس ووحدة')}${row('test', 'اختبار تبنيه بنفسك', 'اختر الدروس والمستوى')}${row('progress', 'أين أنا الآن؟', 'أضعف دروسك أولًا')}</ul></section>
     </div><div class="c2"><section><h2 class="t1">الفهرس</h2><div class="units">${units}</div></section></div></div>`;
+  appBar();
   $$('[data-tm]').forEach(b => b.onclick = () => { pick[G.id] = b.dataset.tm; viewGrade(G.id); });
   $$('.un>button').forEach(b => b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; open[ok] = o ? +b.dataset.u : 0;
     $$('.un>button').forEach(x => { const on = x === b && o; x.setAttribute('aria-expanded', String(on)); x.nextElementSibling.hidden = !on; }); });

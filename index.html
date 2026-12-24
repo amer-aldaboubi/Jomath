@@ -7,6 +7,15 @@
 <meta name="author" content="د. عامر الدبوبي – Dr. Amer Al-Daboubi">
 <meta name="copyright" content="© 2026 Dr. Amer Al-Daboubi. All rights reserved.">
 <meta name="description" content="JOMATH – منصّة مراجعة الرياضيات للمنهاج الأردني من الصف السابع حتى التوجيهي: ملخصات الدروس، أسئلة الكتاب مصنّفة حسب المستوى، اختبارات مخصّصة، ونقاط القوة والضعف.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1a3c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08101f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JOMATH">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="appmode.js?v=20261224d" data-splash></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -206,7 +215,7 @@ main{min-height:60vh}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin:8px 0}
 .it>div{min-width:0}
 .itn{min-width:28px;height:28px;border-radius:14px;border:1.5px solid var(--hw);font-family:'HW Latin',sans-serif;font-size:17px;display:grid;place-items:center;padding-inline:6px;direction:ltr}
-.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;overflow-x:auto}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;overflow-x:auto;padding-right:8px;margin-right:-8px}
 .st .mth{direction:ltr;text-align:left}
 .st .why{font-size:16px}
 .ans{display:inline-block;margin-top:4px;border:1.5px solid var(--hw);border-radius:7px;padding:2px 10px;max-width:100%;overflow-x:auto}
@@ -407,7 +416,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261224a">
+<link rel="stylesheet" href="look.css?v=20261224d">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -435,14 +444,16 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
   <p>من الصف السابع حتى التوجيهي: ملخصات وأمثلة محلولة خطوة بخطوة، أسئلة الكتاب مصنّفة حسب الصعوبة مع الحلول، الأسئلة الوزارية، اختبارات وأوراق عمل.</p>
   <div id="gateMsg" class="gmsg">جارٍ التحقّق من تسجيل الدخول…</div>
   <button type="button" class="gbtn" id="gateBtn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button>
+  <div id="gateHelp" class="ghelp" hidden></div>
   <p class="gnote">الدخول مجاني. نستخدم اسمك وبريدك فقط لحفظ تقدّمك.</p>
+  <p class="getapp"><a href="install.html">ثبّت التطبيق على موبايلك</a></p>
   <p class="gfoot">© 2026 د. عامر الدبوبي · جميع الحقوق محفوظة</p>
 </div></section>
 <main id="app"><div class="wrap empty">جارٍ التحميل…</div></main>
 
 <footer class="foot"><div class="wrap">
   <div><b>JOMATH</b> · منصّة مراجعة الرياضيات للمنهاج الأردني · إعداد د. عامر الدبوبي</div>
-  <div><button type="button" class="btn fbbtn" data-fb>ملاحظاتك تهمّنا · أرسل ملاحظة</button></div>
+  <div class="rowx" style="margin:0"><button type="button" class="btn fbbtn" data-fb>ملاحظاتك تهمّنا · أرسل ملاحظة</button><a class="btn getapp" href="install.html">ثبّت التطبيق على موبايلك</a></div>
   <div class="stat-live">عدد الطلاب: <b data-stat="users">…</b> · الأسئلة المحلولة: <b data-stat="solved">…</b> · الزيارات: <b data-stat="visits">…</b></div>
   <div><b>© 2026 د. عامر الدبوبي. جميع الحقوق محفوظة.</b> يُمنع نسخ محتوى الموقع (الملخصات، الحلول، الأخطاء الشائعة، تصنيف الأسئلة، التصميم) أو إعادة نشره أو استخدامه تجاريًا دون إذن خطي من المؤلف.</div>
   <div>الأسئلة من كتب الرياضيات الصادرة عن المركز الوطني لتطوير المناهج. الكتب الرسمية: <a id="booksLink" href="https://nccd.gov.jo/Ar/Pages/textbooks" target="_blank" rel="noopener">موقع المركز الوطني لتطوير المناهج</a>.</div>
@@ -539,8 +550,20 @@ function gateErr(e) {
 }
 async function signIn() {
   const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({ prompt: 'select_account' });
+  const A = window.APPMODE; if (A && A.inApp) return A.google(() => auth.signInWithPopup(pr), appHelp);
   try { await auth.signInWithPopup(pr); }
   catch (e) { if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') { try { await auth.signInWithRedirect(pr); } catch (e2) { gateErr(e2); } } else gateErr(e); }
+}
+// the installed app: Google did not finish. First try again; then the way that always works, the phone's own browser.
+function appHelp(e, n) {
+  if (S.user) return;
+  const A = APPMODE, m = $('#gateMsg'), h = $('#gateHelp'), u = A.url;
+  m.className = 'gmsg err'; m.textContent = navigator.onLine === false ? 'لا يوجد إنترنت. تأكد من الاتصال ثم حاول مرة ثانية.' : 'لم يكتمل الدخول. اضغط الزر وحاول مرة ثانية.';
+  if (n < 2) return;
+  h.innerHTML = `<b>لم ينجح مرة ثانية؟</b><p>${A.ios ? 'افتح الموقع في Safari، فالدخول يعمل هناك.' : `سجّل الدخول من ${A.browser}، ثم ارجع إلى التطبيق. سيفتح وأنت مسجّل.`}</p>
+    <div><a class="btn pri" href="${esc(A.outside(u))}">افتح في ${A.browser}</a><button type="button" class="btn" id="cpU">انسخ الرابط</button></div>
+    ${A.ios ? '<p>ولتفتح الأيقونة Safari دائمًا: احذفها وأضفها من جديد، وأطفئ «فتح كتطبيق ويب» قبل أن تضغط «إضافة».</p>' : ''}`;
+  h.hidden = false; $('#cpU').onclick = async ev => { try { await navigator.clipboard.writeText(u); ev.target.textContent = 'تم النسخ'; } catch (x) { ev.target.textContent = u.replace('https://', ''); } };
 }
 if (LOCK) { document.body.classList.add('locked'); $('#gate').hidden = false; $('#gateBtn').onclick = signIn; }
 const isSub = () => S.sub && S.sub > new Date();
@@ -1065,6 +1088,7 @@ function render() {
   JM.home();
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+if (window.APPMODE) APPMODE.busy = () => location.hash === '#run' || !!document.querySelector('dialog[open]');
 
 if (C.adsense && C.adsense.client) { const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(C.adsense.client); document.head.appendChild(s); }
 if (C.booksUrl) $('#booksLink').href = C.booksUrl;
@@ -1074,7 +1098,7 @@ window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r
   .catch(() => { $('#app').innerHTML = '<div class="wrap empty">لم تفتح بيانات الدروس. أعد تحميل الصفحة.</div>'; }));
 })();
 </script>
-<script src="pages.js?v=20261224a"></script>
+<script src="pages.js?v=20261224d"></script>
 
 </body>
 </html>

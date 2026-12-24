@@ -1,0 +1,105 @@
+{
+ "id": "/Jomath/",
+ "name": "JOMATH رياضيات المنهاج الأردني",
+ "short_name": "JOMATH",
+ "description": "شرح الدروس، وأسئلة الكتاب مع الحل خطوة خطوة، وتدريب كل يوم، ولعبة لكل درس. من الصف السابع إلى التوجيهي.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e1a3c",
+ "theme_color": "#0e1a3c",
+ "categories": [
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "تدريب اليوم",
+   "url": "./#daily",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "ألعاب الدروس",
+   "url": "./play/",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "القاموس",
+   "url": "./#dict",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "appshots/1.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "دفتر الصف"
+  },
+  {
+   "src": "appshots/2.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "شرح الدرس"
+  },
+  {
+   "src": "appshots/3.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "تدريب اليوم"
+  },
+  {
+   "src": "appshots/4.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "لعبة لكل درس"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://amer-aldaboubi.github.io/Jomath/manifest.webmanifest"
+  }
+ ]
+}

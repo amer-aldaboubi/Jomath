@@ -52,6 +52,14 @@ body.locked [data-find]{display:none}
 .big.hwb{background:var(--hw);border-color:var(--hw);color:#fff}
 .card,.tool,.unit,.note,.q,.mist,.tbl{border-radius:var(--r)}
 .wrapx{max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+/* the app on the phone: the strip that offers it, and the help when Google does not finish */
+.inapp .getapp{display:none!important}
+.appbar{display:flex;align-items:center;gap:11px;background:var(--sheet);color:var(--ink);border-bottom:1.5px solid var(--line);padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(6px,env(safe-area-inset-left,0px))}
+.appbar img{border-radius:11px;flex:none;box-shadow:0 0 0 1px var(--line)}.appbar div{flex:1;min-width:0;line-height:1.4}.appbar b{display:block;font:600 15.5px/1.4 var(--f-display)}.appbar span{display:block;font-size:13.5px;color:var(--muted)}
+.appbar .btn{flex:none;white-space:nowrap;text-decoration:none;font-size:14.5px;padding-inline:13px}.appbar .ic{width:38px;flex:none;color:var(--muted);font-size:16px}
+@media (max-width:359px){.appbar{gap:8px}.appbar span{font-size:12.5px}.appbar b{font-size:14px}.appbar .btn{padding-inline:9px;font-size:13.5px}}
+.gcard .getapp{margin:10px 0 0}.gcard .getapp a{color:var(--brand)}
+.ghelp{text-align:start;border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:14px 0 0;color:var(--ink)}.ghelp p{margin:4px 0 10px!important}.ghelp div{display:flex;flex-wrap:wrap;gap:8px}.ghelp div+p{margin:12px 0 0!important}.ghelp .btn{text-decoration:none}
 /* the woven strip on the back of the book */
 .net{position:absolute;top:0;bottom:0;right:0;width:24px;background-color:rgba(0,0,0,.24);background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.62) 0 1.9px,transparent 2.3px),linear-gradient(45deg,transparent 45.5%,rgba(255,255,255,.5) 45.5% 54.5%,transparent 54.5%),linear-gradient(-45deg,transparent 45.5%,rgba(255,255,255,.5) 45.5% 54.5%,transparent 54.5%);background-size:12px 12px;background-position:center top}
 /* first page: which class */
@@ -177,7 +185,7 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
 .steps li>i{flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;border:2px solid var(--hw);color:var(--hw);font:700 15px/1 var(--f-display);font-style:normal}
 .steps li>div{min-width:0;flex:1}
 .steps p{margin:1px 0 2px;font-size:16.5px;line-height:1.6}
-.steps .mth{direction:ltr;text-align:right;overflow-x:auto;overflow-y:hidden;padding:3px 0;font-size:1.22em;line-height:1.5}
+.steps .mth{direction:ltr;text-align:right;overflow-x:auto;overflow-y:hidden;padding:3px 8px 3px 0;margin-right:-8px;font-size:1.22em;line-height:1.5}
 .ex{border:0;border-top:1.5px solid var(--line);border-radius:0;padding:16px 0;margin:0}
 .ex .eq{font:500 17.5px/1.85 var(--f-body);margin-bottom:12px}
 .ex .eq::before{content:none}
@@ -311,7 +319,7 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
 .sheet.meas .hdr{grid-template-columns:minmax(0,1fr) auto!important}.sheet.meas .qr{display:flex!important}.sheet.meas .nms{grid-template-columns:2.3fr 1fr 1.25fr 1fr!important}.sheet.meas .exs:not(.one),.sheet.meas .rem .gg:not(.one),.sheet.meas .kl:not(.one){grid-template-columns:1fr 1fr!important}.sheet.meas .op:not(.w2){grid-template-columns:repeat(4,minmax(0,1fr))!important}
 @media print{
   @page{size:A4;margin:11mm 14mm 14mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt 'Readex Pro',sans-serif;color:#444}}
-  #bnav,.shc,.bar,.foot,.noprint,.lhead,.tfab,.tdock,dialog,.toast{display:none!important}
+  #bnav,.shc,.bar,.foot,.appbar,.noprint,.lhead,.tfab,.tdock,dialog,.toast{display:none!important}
   body{padding:0!important;font-size:12.6pt}
   .wrapx,.wrap{max-width:none;padding:0!important}
   .sheet{border:0;padding:0;max-width:none;margin:0;font-size:12.6pt}
