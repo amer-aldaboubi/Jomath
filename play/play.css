@@ -38,6 +38,7 @@ header b{font:700 18px/1.3 var(--f1);white-space:nowrap}
 #dots li{width:10px;height:10px;border-radius:50%;border:2px solid var(--mute);opacity:.55}
 #dots li.on{border-color:var(--acc);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 #dots li.ok{background:var(--acc);border-color:var(--acc);opacity:1}
+@media (max-width:359px){header{gap:6px}header b{font-size:16px}#dots{gap:3px}#dots li{width:8px;height:8px;border-width:1.6px}}
 .pic{position:relative;height:45vh;height:clamp(262px,45svh,430px);overflow:hidden;background:#dff0f8}
 #sc{display:block;width:100%;height:100%;direction:ltr}
 #sc text{font:700 15px/1 var(--f1);text-anchor:middle}
