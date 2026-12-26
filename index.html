@@ -750,6 +750,9 @@ function wireEx(root) {
     hb.onclick = () => show(0);
   });
 }
+/** Lessons that have a moving lesson in learn/. */
+const LEARN = { '10-t1-2-1': 'ثلاث قواعد: العمود على الوتر، والمماس، والمماسان.', '10-t1-2-3': 'خمس قواعد: المركزية، ومقابل القطر، والقوس الواحد، والرباعي الدائري، والمماسية.' };
+const learnCard = key => LEARN[key] ? `<div class="card" style="margin-bottom:18px;max-width:76ch"><h3>درس متحرك</h3><p>شاهد القاعدة خطوة خطوة، وحرّك النقاط بنفسك، ثم جرّب أسئلة بأرقام جديدة. ${LEARN[key]}</p><p style="margin-top:12px"><a class="btn pri" href="learn/index.html#${key}">افتح الدرس المتحرك</a></p></div>` : '';
 async function viewNotes(key) {
   const f = findLesson(key); if (!f) return JM.grade(S.grade);
   setNav('home'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id); JM.opened(f);
@@ -757,7 +760,7 @@ async function viewNotes(key) {
   $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'n')}<div class="lgrid"><div id="nb"><div class="empty">لحظة، نفتح الدرس…</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
   const notes = await loadNotes(f.G.id);
   if (location.hash.slice(1) !== 'n-' + key) return;
-  $('#nb').innerHTML = noteBlocks(notes[key]) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
+  $('#nb').innerHTML = learnCard(key) + noteBlocks(notes[key]) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
     + `<div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}<a class="btn pri" href="#q-${key}">أسئلة الدرس</a>${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
   tex($('#nb')); wireEx($('#nb')); JM.afterNotes($('#nb'), f); pushAds();
 }
