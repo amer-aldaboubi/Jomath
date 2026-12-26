@@ -416,7 +416,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261224d">
+<link rel="stylesheet" href="look.css?v=20261227a">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -706,25 +706,34 @@ function lessonHead(f, kind) {
   const { G, T, U, L } = f, tab = (k, h, t) => `<a href="#${h}-${f.key}" aria-current="${kind === k ? 'page' : 'false'}">${t}</a>`;
   return `<div class="lhead"><div class="crumb"><a href="#g-${G.id}">${GSHORT[G.id]}</a> · ${TN[T.t]} · الوحدة ${U.u}: ${esc(U.t)} · الدرس ${L.n}</div>
     <h1>${esc(L.t)}</h1>
-    <div class="tabs">${tab('n', 'n', 'الشرح')}${tab('q', 'q', `الأسئلة <small>${L.q.length}</small>`)}${tab('w', 'w', 'ورقة عمل')}<a href="play/#${f.key}">لعبة</a></div></div>`;
+    <div class="tabs">${tab('n', 'n', '<i>1</i>تعلّم')}${tab('q', 'q', '<i>2</i>تدرّب')}${tab('t', 't', '<i>3</i>اختبر')}${tab('w', 'x', 'المزيد')}</div></div>`;
 }
 function mistakesBox(L) {
   if (!L.m || !L.m.length) return '';
   return `<div class="mist"><h3>أخطاء شائعة في هذا الدرس</h3><ul>${L.m.map(m => `<li>${m.h.replace(/<span class=m dir=ltr>/g, '<span class="mm" dir="ltr">')}${m.tm ? '<span class="tm">TIMSS</span>' : ''}</li>`).join('')}</ul></div>`;
 }
-function noteBlocks(n) {
+function noteBlocks(n, key) {
   if (!n) return '<div class="empty">الشرح غير متوفر بعد.</div>';
-  return `<div class="note"><p class="ov">${rich(n.overview)}</p>${(n.blocks || []).map(b => {
+  // أنا (أمثلة محلولة كاملة) ← معًا (التلميح ظاهر والطالب يكتب السطر) ← أنت (الحل مخفي)
+  const all = n.blocks || [], isEx = b => b.t === 'example', ex = all.filter(isEx), tips = all.filter(b => b.t === 'tip');
+  const idea = all.filter(b => !isEx(b) && b.t !== 'tip').filter((b, i, A) => b.t !== 'h' || (A[i + 1] && A[i + 1].t !== 'h'));
+  const more = n.ex || [], we = more.slice(0, 2), you = more.slice(2), rem = (window.JMR || {})[key];
+  const band = (c, h, p, body) => body ? `<section class="bnd ${c}"><header><b>${h}</b><span>${p}</span></header><div>${body}</div></section>` : '';
+  return `<div class="note"><p class="ov">${rich(n.overview)}</p>${rem ? `<p class="remb"><b>تذكّر</b><span>${rich(rem)}</span></p>` : ''}${blocksHTML(idea)}${band('bi', 'أنا أحل', 'تابع كل خطوة', ex.map(shownHTML).join(''))}${band('bw', 'نحل معًا', 'التلميح أمامك، اكتب السطر ثم تحقّق', we.map(weHTML).join(''))}${band('by', 'أنت تحل', 'حلّ على ورقة، ثم افتح الحل', you.map(exHTML).join(''))}${tips.length ? `<h3>انتبه</h3>${blocksHTML(tips)}` : ''}</div>`;
+}
+const blocksHTML = list => list.map(b => {
     if (b.t === 'h') return `<h3>${rich(b.x)}</h3>`;
     if (b.t === 'p') return `<p>${rich(b.x)}</p>`;
     if (b.t === 'def') return `<div class="def"><b>${rich(b.term)}:</b> ${rich(b.x)}</div>`;
     if (b.t === 'list') return `<ul>${(b.items || []).map(i => `<li>${rich(i)}</li>`).join('')}</ul>`;
     if (b.t === 'formula') return `<div class="fml">${b.label ? `<span class="fl">${rich(b.label)}</span>` : ''}<span class="ft dm" data-t="${esc(b.tex)}"></span>${b.x ? `<span>${rich(b.x)}</span>` : ''}</div>`;
-    if (b.t === 'example') return exHTML(b);
     if (b.t === 'tip') return `<div class="tip">${rich(b.x)}</div>`;
     return '';
-  }).join('')}${exMore(n.ex)}</div>`;
-}
+  }).join('');
+/** An example that is worked out in full. */
+const shownHTML = b => `<div class="ex"><div class="eq">${rich(cleanQ(b.q))}</div>${stepsHTML(b.steps || []).replace(/<li hidden>/g, '<li>')}<div class="exa"><b>الجواب:</b> ${rich(b.a)}</div></div>`;
+/** An example done together: the reason of every step is there, its line of maths is hidden until the student has written it. */
+const weHTML = b => { const st = b.steps || []; return st.length ? `<div class="ex" data-we="0"><div class="eq">${rich(cleanQ(b.q))}</div>${b.opts ? `<ol class="exo">${b.opts.map((o, k) => `<li><b>${'أبجد'[k]})</b> ${rich(o)}</li>`).join('')}</ol>` : ''}<ol class="steps">${st.map(([m, r], i) => `<li><i>${i + 1}</i><div><p>${r ? rich(r) : `الخطوة ${i + 1}`}</p><button type="button" class="gapb"${i ? ' hidden' : ''}>اكتب هذا السطر، ثم اضغط لتتحقّق</button><div class="gapl"${i ? '' : ' hidden'}></div><div class="mth hw" hidden data-t="\\displaystyle ${esc(m)}"></div></div></li>`).join('')}</ol><div class="exa" hidden><b>الجواب:</b> ${rich(b.a)}</div><button type="button" class="lnk" data-weagain hidden>أخفِ الحل وحاول مرة ثانية</button></div>` : exHTML(b); };
 const LVX = { med: 'medium', chal: 'challenge' };
 const cleanQ = q => String(q || '').replace(/^\s*سؤال بنمط الوزارة:\s*/, '');
 function stepsHTML(st) { return `<ol class="steps">${st.map(([m, r], i) => `<li hidden><i>${i + 1}</i><div>${r ? `<p>${rich(r)}</p>` : ''}<div class="mth hw" data-t="\\displaystyle ${esc(m)}"></div></div></li>`).join('')}</ol>`; }
@@ -734,11 +743,12 @@ function exHTML(b) {
     ${stepsHTML(st)}<div class="exa" hidden><b>الجواب:</b> ${rich(b.a)}</div>
     <div class="exbar"><button type="button" class="btn pri" data-exn>${st.length ? 'أظهر الحل خطوة خطوة' : 'أظهر الجواب'}</button>${st.length > 1 ? '<button type="button" class="btn" data-exall>كل الخطوات</button>' : ''}<button type="button" class="btn" data-exhide hidden>أخفِ الحل</button></div></div>`;
 }
-function exMore(ex) {
-  if (!ex || !ex.length) return '';
-  return `<h2 class="exh">أمثلة من السهل إلى الصعب</h2><p class="exl">حاول أن تحل كل مثال على ورقة، ثم افتح الحل.</p>${ex.map(exHTML).join('')}`;
-}
 function wireEx(root) {
+  root.querySelectorAll('.ex[data-we]').forEach(ex => {
+    const li = [...ex.querySelectorAll('.steps>li')], again = ex.querySelector('[data-weagain]');
+    const show = n => { li.forEach((x, k) => { x.classList.toggle('later', k > n); x.querySelector('.gapb').hidden = k !== n; x.querySelector('.gapl').hidden = k <= n; x.querySelector('.mth').hidden = k >= n; }); ex.querySelector('.exa').hidden = n < li.length; again.hidden = !n; JM.fitM(ex); };
+    li.forEach((x, k) => x.querySelector('.gapb').onclick = () => show(k + 1)); again.onclick = () => show(0); show(0);
+  });
   root.querySelectorAll('.ex[data-ex]').forEach(ex => {
     const sts = [...ex.querySelectorAll('.steps>li')], q = s => ex.querySelector(s);
     const nb = q('[data-exn]'), ab = q('[data-exall]'), hb = q('[data-exhide]'), ans = q('.exa');
@@ -760,9 +770,29 @@ async function viewNotes(key) {
   $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'n')}<div class="lgrid"><div id="nb"><div class="empty">لحظة، نفتح الدرس…</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
   const notes = await loadNotes(f.G.id);
   if (location.hash.slice(1) !== 'n-' + key) return;
-  $('#nb').innerHTML = learnCard(key) + noteBlocks(notes[key]) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
-    + `<div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}<a class="btn pri" href="#q-${key}">أسئلة الدرس</a>${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
+  $('#nb').innerHTML = learnCard(key) + noteBlocks(notes[key], key) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
+    + `<div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}<a class="btn pri" href="#q-${key}">تدرّب على الدرس</a>${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
   tex($('#nb')); wireEx($('#nb')); JM.afterNotes($('#nb'), f); pushAds();
+}
+
+/** What else there is for the lesson: moving lesson, game, sheets, rules, cards. */
+function viewMore(key) {
+  const f = findLesson(key); if (!f) return JM.grade(S.grade);
+  setNav('home'); setGC(f.G.id); S.grade = f.G.id; const u = `${f.G.id}-${f.T.t}-${f.U.u}`;
+  const c = (h, t, s) => `<a href="${h}"><b>${t}</b><span>${s}</span></a>`;
+  $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'w')}<div class="lgrid"><div><h2 class="t1">المزيد لهذا الدرس</h2><div class="moreg">${LEARN[key] ? c(`learn/${/^10-t1-2-[13]$/.test(key) ? 'index' : 'lesson'}.html#${key}`, 'درس متحرك', 'شاهد القاعدة وحرّكها') : ''}${c(`play/#${key}`, 'لعبة الدرس', 'مهام قصيرة')}${c(`#w-${key}`, 'ورقة عمل', 'للطباعة')}${c(`#rules-${u}`, 'ورقة القوانين', 'قوانين الوحدة كلها')}${c(`#cards-${u}`, 'بطاقات الوحدة', 'كلمات وقوانين')}${c(`#ready-${u}`, 'جاهز للوحدة؟', '5 أسئلة سهلة')}</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
+}
+/** Six questions of the lesson, the easier ones first. The student marks himself, as in every test here. */
+function viewLessonTest(key) {
+  const f = findLesson(key); if (!f) return JM.grade(S.grade);
+  setNav('home'); setGC(f.G.id); S.grade = f.G.id; const n = Math.min(6, f.L.q.length), last = (S.prog._lt || {})[key];
+  $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 't')}<div class="lgrid"><div class="note"><h2 class="t1">اختبار الدرس</h2>${n ? `<p>${n} أسئلة من الكتاب على هذا الدرس، الأسهل أولًا. حلّ على ورقة، ثم قيّم حلّك بنفسك. الحلول تظهر بعد إنهاء الاختبار.</p>${last !== undefined ? `<p><b>آخر نتيجة لك: ${last}%</b></p>` : ''}<p style="margin-top:14px"><button type="button" class="big" id="ltgo">ابدأ الاختبار</button></p>` : '<p>لا أسئلة لهذا الدرس بعد.</p>'}</div><aside>${lessonToc(f, 't')}</aside></div></div>`;
+  if (n) $('#ltgo').onclick = () => {
+    const by = LV.map(([k]) => f.L.q.map((q, i) => ({ key, i, lv: q.lv })).filter(x => x.lv === k).sort(() => Math.random() - .5)), out = by.flatMap((l, k) => l.splice(0, [2, 2, 1, 1][k])), rest = by.flat();
+    while (out.length < n && rest.length) out.push(rest.shift());
+    const at = x => LV.findIndex(l => l[0] === x.lv); out.sort((a, b) => at(a) - at(b));
+    S.run = { items: out.map(({ key, i }) => ({ key, i })), idx: 0, end: null, done: false, start: Date.now(), lesson: key, fresh: true }; location.hash = 'run';
+  };
 }
 
 function qCard(f, q, i, num, opts = {}) {
@@ -920,9 +950,10 @@ function viewResult() {
   let sum = 0, done = 0; const per = {};
   r.items.forEach(x => { const f = findLesson(x.key); const v = (S.prog[x.key] || {})[f.L.q[x.i].im]; per[x.key] = per[x.key] || { f, s: 0, n: 0, d: 0 }; per[x.key].n++; if (v !== undefined) { sum += v; done++; per[x.key].s += v; per[x.key].d++; } });
   const pct = Math.round(sum / r.items.length * 100);
+  if (r.lesson && r.fresh) { r.fresh = false; (S.prog._lt = S.prog._lt || {})[r.lesson] = pct; saveProg(); }
   const rows = Object.values(per).sort((a, b) => (a.d ? a.s / a.d : -1) - (b.d ? b.s / b.d : -1)).map(p => { const sc = p.d ? p.s / p.d : null; const [lab, cl] = strength({ done: p.d, score: sc });
     return `<tr><td>${esc(p.f.L.t)}</td><td class="num">${p.d}/${p.n}</td><td><span class="str ${cl}">${lab}</span></td><td><a href="#n-${p.f.key}">الشرح</a> · <a href="#q-${p.f.key}">الأسئلة</a></td></tr>`; }).join('');
-  $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb"><a href="#test">اختبار مخصّص</a> · النتيجة</div><h1>نتيجة الاختبار</h1></div><div class="row"><button class="btn" id="review">راجع الأسئلة والحلول</button><a class="btn pri" href="#test">اختبار جديد</a></div></div>
+  $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb">${r.lesson ? `<a href="#n-${r.lesson}">${esc(findLesson(r.lesson).L.t)}</a>` : '<a href="#test">اختبار مخصّص</a>'} · النتيجة</div><h1>نتيجة الاختبار</h1></div><div class="row"><button class="btn" id="review">راجع الأسئلة والحلول</button><a class="btn pri" href="#${r.lesson ? 't-' + r.lesson : 'test'}">اختبار جديد</a></div></div>
     <div class="score"><div><b>${pct}%</b><span>الدرجة حسب تقييمك</span></div><div><b>${done}/${r.items.length}</b><span>أسئلة قيّمتها</span></div><div><b>${r.mins}</b><span>دقيقة</span></div></div>
     ${done < r.items.length ? '<p class="crumb">الأسئلة التي لم تقيّمها تُحسب صفرًا في الدرجة.</p>' : ''}
     <h2 style="font-size:18px">حسب الدرس</h2><div class="tbl"><table><thead><tr><th>الدرس</th><th>قيّمت</th><th>المستوى</th><th>راجع</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -1083,6 +1114,8 @@ function render() {
   if ((m = h.match(/^n-(.+)$/))) return viewNotes(m[1]);
   if ((m = h.match(/^wb-(.+)$/))) return viewBookSheet(m[1]);
   if ((m = h.match(/^q-(.+)$/))) { if (S.lastQ !== m[1]) { S.lv = 'all'; S.lastQ = m[1]; } return viewQuestions(m[1]); }
+  if ((m = h.match(/^t-(.+)$/))) return viewLessonTest(m[1]);
+  if ((m = h.match(/^x-(.+)$/))) return viewMore(m[1]);
   if (h === 'min') return viewMin();
   if (h === 'admin') return viewAdmin();
   if (h === 'test') return viewTest();
@@ -1101,7 +1134,8 @@ window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r
   .catch(() => { $('#app').innerHTML = '<div class="wrap empty">لم تفتح بيانات الدروس. أعد تحميل الصفحة.</div>'; }));
 })();
 </script>
-<script src="pages.js?v=20261224d"></script>
+<script src="remember.js?v=1"></script>
+<script src="pages.js?v=20261227a"></script>
 
 </body>
 </html>
