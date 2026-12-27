@@ -285,6 +285,8 @@ input[type=text]{border:1px solid var(--line);border-radius:8px;padding:7px 10px
 .af{min-width:0}
 .ain{width:100%;font:500 16px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--paper);color:var(--ink)}
 .ain:focus{outline:2px solid var(--brand-2);outline-offset:1px}
+.rvn{flex-basis:100%;margin:0;font-size:14px;font-weight:600;color:var(--ink)}.rvn:empty{display:none}.mkb{margin-bottom:8px}.mkb[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+math-field{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:22px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:#111a33;min-height:50px;direction:ltr}math-field.okb{border-color:var(--easy)}math-field.nob{border-color:var(--hard)}math-field.ptb{border-color:var(--med)}math-field::part(virtual-keyboard-toggle),math-field::part(menu-toggle){display:none}.af{min-width:0}
 .ain.okb{border-color:var(--easy)}.ain.nob{border-color:var(--hard)}.ain.ptb{border-color:var(--med)}
 .apv{min-height:20px;font-size:14px;color:var(--muted);overflow-x:auto;padding:3px 2px 0;text-align:left}
 .aself{font-size:13px;color:var(--muted);align-self:center}
@@ -489,7 +491,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="lib/katex-0.16.11.min.js"></script>
 <script src="lib/math-15.3.0.min.js"></script>
-<script src="tools.js?v=20261224a"></script>
+<script src="tools.js?v=20261227b"></script>
 <script src="config.js?v=5"></script>
 <script>
 (() => {
@@ -570,7 +572,8 @@ const isSub = () => S.sub && S.sub > new Date();
 const canSol = () => STATIC || (S.solOn && isSub()) || S.admin;
 const canQ = () => STATIC || S.qOn || S.admin;
 
-function mergeProg(r) { for (const k in r) { const a = r[k], b = S.prog[k]; S.prog[k] = k.startsWith('_t') && a && b ? ((a.d || 0) > (b.d || 0) ? a : b) : Object.assign({}, a, b || {}); } }
+function mergeProg(r) { if (!r._rv && S.prog._rv && !Object.keys(S.prog._rv).length) delete S.prog._rv;
+  for (const k in r) { const a = r[k], b = S.prog[k]; if (k === '_rv' && b) { for (const q in a) if (!b[q] || a[q].t > b[q].t) b[q] = a[q]; continue; } S.prog[k] = k.startsWith('_t') && a && b ? ((a.d || 0) > (b.d || 0) ? a : b) : Object.assign({}, a, b || {}); } }
 let saveT = null;
 function saveProg(now) {
   store.set('jm_prog', JSON.stringify(S.prog));
@@ -578,7 +581,15 @@ function saveProg(now) {
   clearTimeout(saveT);
   saveT = setTimeout(() => db.collection('users').doc(S.user.uid).collection('progress').doc('all').set({ json: JSON.stringify(S.prog), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => { }), now ? 0 : 1500);
 }
-function mark(key, im, v) { S.prog[key] = S.prog[key] || {}; if (S.prog[key][im] === v) delete S.prog[key][im]; else S.prog[key][im] = v; saveProg(); }
+function mark(key, im, v) { const again = waits(key, im); S.prog[key] = S.prog[key] || {}; if (S.prog[key][im] === v && !again) delete S.prog[key][im]; else { S.prog[key][im] = v; comeBack(key, im, v); } saveProg(); }
+/* Questions that come back (review.js). S.prog._rv['lesson|picture'] = card. A test made of them (S.run.review) starts with every question unmarked. */
+function rvMap() { if (!S.prog._rv) { S.prog._rv = {}; if (window.JMRV) for (const k in S.prog) if (k[0] !== '_') for (const im in S.prog[k]) if (S.prog[k][im] < 1) S.prog._rv[k + '|' + im] = JMRV.fresh(); } return S.prog._rv; }
+const waits = (key, im) => !!(S.run && S.run.review && location.hash === '#run' && !S.run.seen[key + '|' + im]);
+const markOf = (key, im) => waits(key, im) ? undefined : (S.prog[key] || {})[im];
+function comeBack(key, im, v) {
+  const id = key + '|' + im; if (S.run && S.run.review) S.run.seen[id] = 1; if (!window.JMRV) return; const c = JMRV.mark(rvMap(), id, v), x = rvMap()[id];
+  document.querySelectorAll(`[data-rvn="${id}"]`).forEach(e => { e.textContent = c === null ? 'أتقنت هذا السؤال، ولن يعود إليك.' : x && !x.x ? `يعود إليك هذا السؤال ${JMRV.day(x.d)}.` : ''; });
+}
 function lessonStats(key, L) {
   const p = S.prog[key] || {}; let done = 0, sum = 0, ok = 0, pa = 0, no = 0;
   for (const q of L.q) { const v = p[q.im]; if (v === undefined) continue; done++; sum += v; if (v === 1) ok++; else if (v === 0) no++; else pa++; }
@@ -796,7 +807,7 @@ function viewLessonTest(key) {
 }
 
 function qCard(f, q, i, num, opts = {}) {
-  const [ln, lc] = LVN[q.lv]; const p = (S.prog[f.key] || {})[q.im];
+  const [ln, lc] = LVN[q.lv]; const p = markOf(f.key, q.im), ink = penIds().includes(f.key + '|' + q.im);
   const id = `${f.key}:${i}`, opened = S.open.has(id);
   const solBtn = canSol() ? `<button class="btn" data-sol="${id}" aria-expanded="${opened}">${opened ? 'إخفاء الحل' : 'الحل النموذجي'}</button>`
     : S.solOn ? `<button class="btn" data-subq>الحل للمشتركين</button>` : `<span class="lock">الحلول قريبًا</span>`;
@@ -805,10 +816,22 @@ function qCard(f, q, i, num, opts = {}) {
     <div class="qb">${q.tl && window.JMT ? `<div class="qneed"><span>تحتاج للحل:</span>${JMT.chips(q.tl)}</div>` : ''}${canQ() ? `<div class="qimg" data-im="${q.im}" data-page="${esc(`افتح ${BK[q.b]}، صفحة ${q.p}، السؤال ${q.q}.`)}"><div class="qph">لحظة…</div></div>` : `<div class="qph">افتح ${BK[q.b]} صفحة ${q.p}، السؤال ${esc(q.q)}.</div>`}
       ${S.ansOpen.has(id) ? `<div class="ansbox" data-ansbox="${id}" data-mkk="${f.key}|${q.im}"${opts.noReveal ? ' data-norev="1"' : ''}><div class="qph">جارٍ التحميل…</div></div>` : ''}
       ${opened ? `<div class="sol hw" data-solbox="${id}">جارٍ تحميل الحل…</div>` : ''}</div>
-    <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${solBtn}<button type="button" class="lnk" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
+    <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${canQ() ? `<button type="button" class="btn" data-pen="${id}"${opts.noReveal ? ' data-nosol="1"' : ''}>${PENI}<span>${ink ? 'كتابتي' : 'اكتب بالقلم'}</span></button>` : ''}${solBtn}<button type="button" class="lnk" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="1" aria-pressed="${p === 1}">صحيح</button>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="0.5" aria-pressed="${p === .5}">جزئيًا</button>
-      <button class="mk" data-mk="${f.key}|${q.im}" data-v="0" aria-pressed="${p === 0}">خطأ</button></div></article>`;
+      <button class="mk" data-mk="${f.key}|${q.im}" data-v="0" aria-pressed="${p === 0}">خطأ</button><p class="rvn" data-rvn="${f.key}|${q.im}" role="status"></p></div></article>`;
+}
+const PENI = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500a2 2 0 0 1 3 0l.500.500a2 2 0 0 1 0 3L8.500 19z"/></svg>'.replace(/500/g, '5');
+const penIds = () => { try { return JSON.parse(store.get('jm_pen') || '[]'); } catch (e) { return []; } };
+let penJs = null;
+async function openPen(b) {
+  const id = b.dataset.pen, [key, i] = id.split(':'), f = findLesson(key), q = f.L.q[i], k = key + '|' + q.im;
+  try {
+    await (penJs = penJs || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pen.js?v=1'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+    await JMPEN.open({ id: k, img: await loadImg(q.im), file: key + '_' + q.q, title: `${f.L.t} · ${BK[q.b]} ص ${q.p} · س ${q.q}`, colour: getComputedStyle($('#app')).getPropertyValue('--gc') || '#16265a',
+      sol: b.dataset.nosol || !canSol() ? null : async () => { const e = document.createElement('div'); e.className = 'sol hw'; const s = await loadSol(key); e.innerHTML = s && s[i] ? solHTML(s[i]) : 'الحل غير متوفر بعد.'; tex(e); return e; },
+      done: n => { const l = penIds().filter(x => x !== k); if (n) l.push(k); store.set('jm_pen', JSON.stringify(l.slice(-3000))); const t = document.querySelector(`[data-pen="${id}"] span`); if (t) t.textContent = n ? 'كتابتي' : 'اكتب بالقلم'; } });
+  } catch (e) { penJs = null; toast('<span>لم تفتح صفحة الكتابة. تأكد من الإنترنت وحاول مرة ثانية.</span>'); console.warn(e); }
 }
 function hydrateQs(root) {
   root.querySelectorAll('.qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); JM.pic(el, src, 'السؤال من الكتاب'); });
@@ -820,6 +843,7 @@ function hydrateQs(root) {
   root.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { const id = b.dataset.ans; S.ansOpen.has(id) ? S.ansOpen.delete(id) : S.ansOpen.add(id); keepScroll(); });
   root.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => window.JMT && JMT.openTool(b.dataset.tool));
   root.querySelectorAll('[data-ansbox]').forEach(fillAns);
+  root.querySelectorAll('[data-pen]').forEach(b => b.onclick = () => openPen(b));
   root.querySelectorAll('[data-subq]').forEach(b => b.onclick = openSub);
   root.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
     const [key, im] = b.dataset.mk.split('|'); mark(key, im, +b.dataset.v);
@@ -830,7 +854,7 @@ function hydrateQs(root) {
   });
 }
 function keepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
-function setMark(key, im, v) { S.prog[key] = S.prog[key] || {}; S.prog[key][im] = v; saveProg();
+function setMark(key, im, v) { S.prog[key] = S.prog[key] || {}; S.prog[key][im] = v; comeBack(key, im, v); saveProg();
   document.querySelectorAll(`[data-mk="${key}|${im}"]`).forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === v)));
   if (v > 0 && window.JMT) JMT.solvedOnce(im); if (S.run && location.hash === '#run') runDots(); }
 async function fillAns(box) {
@@ -839,10 +863,12 @@ async function fillAns(box) {
   const parts = s && s[i];
   if (!parts || !parts.length) { box.innerHTML = '<div class="qph">الإجابات غير متوفرة بعد لهذا السؤال.</div>'; return; }
   const keyed = parts.some(p => p.k);
-  box.innerHTML = `<div class="ahint">${keyed ? 'اكتب إجابتك ثم اضغط «تحقّق». للحلول المتعددة افصل بينها بفاصلة مثل <code>x=2, x=-3</code>، وللنقطة <code>(2,-1)</code>. استخدم <code>^</code> للأُس و<code>√</code> أو <code>sqrt()</code> للجذر و<code>pi</code> لـ π و<code>/</code> للكسر.' : 'هذا السؤال يُصحَّح ذاتيًا: حلّه في دفترك ثم أظهر الإجابة وقارن.'}</div>`
+  const mkOn = keyed && store.get('jm_mk') === '1';
+  box.innerHTML = `${keyed ? `<button type="button" class="btn mkb" aria-pressed="${mkOn}">√ لوحة الرموز</button>` : ''}<div class="ahint"${mkOn ? ' hidden' : ''}>${keyed ? 'اكتب إجابتك ثم اضغط «تحقّق». للحلول المتعددة افصل بينها بفاصلة مثل <code>x=2, x=-3</code>، وللنقطة <code>(2,-1)</code>. استخدم <code>^</code> للأُس و<code>√</code> أو <code>sqrt()</code> للجذر و<code>pi</code> لـ π و<code>/</code> للكسر.' : 'هذا السؤال يُصحَّح ذاتيًا: حلّه في دفترك ثم أظهر الإجابة وقارن.'}</div>`
     + parts.map((p, j) => { const r = (S.res[id] || {})[j]; const sh = S.shown.has(id + ':' + j);
       return `<div class="arow" data-j="${j}"><span class="itn">${esc(p.n)}</span>${p.k ? `<div class="af"><input type="text" dir="ltr" class="ain${r === 'ok' ? ' okb' : r === 'no' ? ' nob' : r === 'part' ? ' ptb' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابة الفرع ${esc(p.n)}" value="${esc(S.inp[id + ':' + j] || '')}"><div class="apv"></div></div><button type="button" class="btn" data-chk>تحقّق</button>` : '<span class="aself">يُصحَّح ذاتيًا</span>'}${noRev ? '' : `<button type="button" class="btn ghost" data-show>${sh ? 'إخفاء الإجابة' : 'أظهر الإجابة'}</button>`}<div class="afb" role="status"></div><div class="areveal hw"${sh ? '' : ' hidden'}>${p.a}</div></div>`; }).join('');
   tex(box);
+  const kb = box.querySelector('.mkb'); if (kb) kb.onclick = () => { store.set('jm_mk', mkOn ? '0' : '1'); document.querySelectorAll('[data-ansbox]').forEach(fillAns); };
   box.querySelectorAll('.arow').forEach(row => {
     const j = +row.dataset.j, p = parts[j], inp = row.querySelector('.ain'), pv = row.querySelector('.apv'), fb = row.querySelector('.afb');
     const prev = () => { const t = inp.value.trim() ? JMT.preview(inp.value) : ''; if (t && window.katex) { try { katex.render(t, pv, { throwOnError: false }); } catch (e) { pv.textContent = ''; } } else pv.textContent = ''; };
@@ -850,15 +876,21 @@ async function fillAns(box) {
       const r = JMT.check(p.k, inp.value); inp.classList.remove('okb', 'nob', 'ptb');
       if (r.st === 'empty') { fb.className = 'afb'; fb.textContent = 'اكتب إجابتك أولًا.'; return; }
       S.res[id] = S.res[id] || {}; S.res[id][j] = r.st; const tries = (S.res[id]['t' + j] || 0) + 1; S.res[id]['t' + j] = tries;
-      fb.className = 'afb ' + r.st; inp.classList.add({ ok: 'okb', no: 'nob', part: 'ptb' }[r.st]);
+      fb.className = 'afb ' + r.st; inp.classList.add({ ok: 'okb', no: 'nob', part: 'ptb' }[r.st]); if (inp.mf) inp.mf.className = inp.className.replace('ain', '');
       fb.textContent = r.st === 'ok' ? '✓ إجابة صحيحة، أحسنت!' : r.st === 'part' ? `جزء من إجابتك صحيح (${r.hit} من ${r.n}). أكمل باقي الحلول.` : (tries >= 2 && !noRev ? '✗ غير صحيحة. راجع خطواتك أو اضغط «أظهر الإجابة».' : '✗ غير صحيحة، حاول مرة أخرى.');
       const ks = parts.map((q, k) => q.k ? (S.res[id] || {})[k] : 'skip').filter(x => x !== 'skip');
       if (ks.every(x => x)) setMark(mk, im, ks.every(x => x === 'ok') ? 1 : ks.some(x => x !== 'no') ? .5 : 0);
     };
-    if (inp) { inp.oninput = () => { S.inp[id + ':' + j] = inp.value; prev(); }; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doCheck(); } }; prev(); row.querySelector('[data-chk]').onclick = doCheck; }
+    if (inp) { inp.oninput = () => { S.inp[id + ':' + j] = inp.value; prev(); }; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doCheck(); } }; prev(); row.querySelector('[data-chk]').onclick = doCheck; if (mkOn) mathKeys(inp, pv, doCheck); }
     const sb = row.querySelector('[data-show]');
     if (sb) sb.onclick = () => { const a = row.querySelector('.areveal'); a.hidden = !a.hidden; const k = id + ':' + j; a.hidden ? S.shown.delete(k) : S.shown.add(k); sb.textContent = a.hidden ? 'أظهر الإجابة' : 'إخفاء الإجابة'; };
   });
+}
+// the answer box with a keyboard of maths signs (mkeys.js, loaded only when a student turns it on)
+let mkJs = null;
+function mathKeys(inp, pv, enter) {
+  (mkJs = mkJs || import('./mkeys.js?v=1')).then(m => { if (inp.isConnected) m.attach(inp, pv, enter, window.JMT.preview); })
+    .catch(e => { mkJs = null; console.warn(e); store.set('jm_mk', '0'); toast('<span>لم تفتح لوحة الرموز. اكتب إجابتك في المربع العادي.</span>'); document.querySelectorAll('[data-ansbox]').forEach(fillAns); });
 }
 function viewQuestions(key) {
   const f = findLesson(key); if (!f) return JM.grade(S.grade);
@@ -920,7 +952,7 @@ function viewTest() {
 }
 function runDots() {
   const r = S.run; const el = $('#dots'); if (!el || !r) return;
-  el.innerHTML = r.items.map((x, i) => { const f = findLesson(x.key); const v = (S.prog[x.key] || {})[f.L.q[x.i].im]; const c = v === 1 ? 'd1' : v === .5 ? 'd5' : v === 0 ? 'd0' : ''; return `<button class="${c}" data-go="${i}" aria-current="${i === r.idx}" aria-label="سؤال ${i + 1}">${i + 1}</button>`; }).join('');
+  el.innerHTML = r.items.map((x, i) => { const f = findLesson(x.key); const v = markOf(x.key, f.L.q[x.i].im); const c = v === 1 ? 'd1' : v === .5 ? 'd5' : v === 0 ? 'd0' : ''; return `<button class="${c}" data-go="${i}" aria-current="${i === r.idx}" aria-label="سؤال ${i + 1}">${i + 1}</button>`; }).join('');
   el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { r.idx = +b.dataset.go; viewRun(); });
 }
 function viewRun() {
@@ -928,10 +960,10 @@ function viewRun() {
   if (!r) { location.hash = 'test'; return; }
   if (r.done) return viewResult();
   const x = r.items[r.idx]; const f = findLesson(x.key); const q = f.L.q[x.i];
-  if (!r.reveal) S.open.delete(`${x.key}:${x.i}`);
-  $('#app').innerHTML = `<div class="wrap"><div class="runbar"><b>سؤال ${r.idx + 1} من ${r.items.length}</b><span class="timer" id="timer"></span><span class="spacer"></span><button class="btn" id="finish">${r.reveal ? 'العودة للنتيجة' : 'إنهاء الاختبار'}</button></div>
+  const open = r.reveal || r.review; if (!open) S.open.delete(`${x.key}:${x.i}`);
+  $('#app').innerHTML = `<div class="wrap"><div class="runbar"><b>سؤال ${r.idx + 1} من ${r.items.length}</b><span class="timer" id="timer"></span><span class="spacer"></span><button class="btn" id="finish">${r.reveal ? 'العودة للنتيجة' : r.review ? 'إنهاء' : 'إنهاء الاختبار'}</button></div>
     <div class="dots" id="dots" style="margin-bottom:12px"></div>
-    <div class="qs">${r.reveal ? qCard(f, q, x.i, r.idx + 1, { lesson: f.L.t }) : qCard(f, q, x.i, r.idx + 1, { lesson: f.L.t, noReveal: true }).replace(/<button class="btn" data-sol[^>]*>[^<]*<\/button>|<button class="btn" data-subq>[^<]*<\/button>|<span class="lock">[^<]*<\/span>/, '<span class="lock">الحل يظهر بعد إنهاء الاختبار</span>')}</div>
+    <div class="qs">${open ? qCard(f, q, x.i, r.idx + 1, { lesson: f.L.t }) : qCard(f, q, x.i, r.idx + 1, { lesson: f.L.t, noReveal: true }).replace(/<button class="btn" data-sol[^>]*>[^<]*<\/button>|<button class="btn" data-subq>[^<]*<\/button>|<span class="lock">[^<]*<\/span>/, '<span class="lock">الحل يظهر بعد إنهاء الاختبار</span>')}</div>
     <div class="pn"><button class="btn" id="prev" ${r.idx ? '' : 'disabled'}>→ السابق</button><button class="btn pri" id="next">${r.idx < r.items.length - 1 ? 'التالي ←' : 'النتيجة'}</button></div></div>`;
   runDots(); hydrateQs($('#app'));
   $('#prev').onclick = () => { r.idx--; viewRun(); };
@@ -948,12 +980,12 @@ function viewResult() {
   clearInterval(S.tick); const r = S.run; setNav('test'); setGC(null);
   if (!r.mins) r.mins = Math.max(1, Math.round((Date.now() - r.start) / 60000));
   let sum = 0, done = 0; const per = {};
-  r.items.forEach(x => { const f = findLesson(x.key); const v = (S.prog[x.key] || {})[f.L.q[x.i].im]; per[x.key] = per[x.key] || { f, s: 0, n: 0, d: 0 }; per[x.key].n++; if (v !== undefined) { sum += v; done++; per[x.key].s += v; per[x.key].d++; } });
+  r.items.forEach(x => { const f = findLesson(x.key), im = f.L.q[x.i].im, v = r.review && !r.seen[x.key + '|' + im] ? undefined : (S.prog[x.key] || {})[im]; per[x.key] = per[x.key] || { f, s: 0, n: 0, d: 0 }; per[x.key].n++; if (v !== undefined) { sum += v; done++; per[x.key].s += v; per[x.key].d++; } });
   const pct = Math.round(sum / r.items.length * 100);
   if (r.lesson && r.fresh) { r.fresh = false; (S.prog._lt = S.prog._lt || {})[r.lesson] = pct; saveProg(); }
   const rows = Object.values(per).sort((a, b) => (a.d ? a.s / a.d : -1) - (b.d ? b.s / b.d : -1)).map(p => { const sc = p.d ? p.s / p.d : null; const [lab, cl] = strength({ done: p.d, score: sc });
     return `<tr><td>${esc(p.f.L.t)}</td><td class="num">${p.d}/${p.n}</td><td><span class="str ${cl}">${lab}</span></td><td><a href="#n-${p.f.key}">الشرح</a> · <a href="#q-${p.f.key}">الأسئلة</a></td></tr>`; }).join('');
-  $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb">${r.lesson ? `<a href="#n-${r.lesson}">${esc(findLesson(r.lesson).L.t)}</a>` : '<a href="#test">اختبار مخصّص</a>'} · النتيجة</div><h1>نتيجة الاختبار</h1></div><div class="row"><button class="btn" id="review">راجع الأسئلة والحلول</button><a class="btn pri" href="#${r.lesson ? 't-' + r.lesson : 'test'}">اختبار جديد</a></div></div>
+  $('#app').innerHTML = `<div class="wrap"><div class="chead"><div><div class="crumb">${r.lesson ? `<a href="#n-${r.lesson}">${esc(findLesson(r.lesson).L.t)}</a>` : r.review ? `<a href="#g-${r.review}">دفترك</a>` : '<a href="#test">اختبار مخصّص</a>'} · النتيجة</div><h1>${r.review ? 'أسئلة عادت إليك' : 'نتيجة الاختبار'}</h1></div><div class="row"><button class="btn" id="review">راجع الأسئلة والحلول</button><a class="btn pri" href="#${r.lesson ? 't-' + r.lesson : r.review ? 'g-' + r.review : 'test'}">${r.review ? 'ارجع إلى دفترك' : 'اختبار جديد'}</a></div></div>
     <div class="score"><div><b>${pct}%</b><span>الدرجة حسب تقييمك</span></div><div><b>${done}/${r.items.length}</b><span>أسئلة قيّمتها</span></div><div><b>${r.mins}</b><span>دقيقة</span></div></div>
     ${done < r.items.length ? '<p class="crumb">الأسئلة التي لم تقيّمها تُحسب صفرًا في الدرجة.</p>' : ''}
     <h2 style="font-size:18px">حسب الدرس</h2><div class="tbl"><table><thead><tr><th>الدرس</th><th>قيّمت</th><th>المستوى</th><th>راجع</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -1128,14 +1160,20 @@ if (window.APPMODE) APPMODE.busy = () => location.hash === '#run' || !!document.
 
 if (C.adsense && C.adsense.client) { const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(C.adsense.client); document.head.appendChild(s); }
 if (C.booksUrl) $('#booksLink').href = C.booksUrl;
-const JM = window.JM = { S, C, $, store, esc, rich, tex, cleanQ, stepsHTML, exHTML, wireEx, G_, lessonsOf, findLesson, neighbours, loadNotes, loadSol, loadImg, lessonStats, gradeStats, pbar, saveProg, setNav, setGC, norm, searchIdx, toast, lessonHead, render, GSHORT, TN, LV, LVN, LVX, STATIC, routes: [] };
+/** What is waiting for a class, and the test that asks it (ten questions at most). */
+const review = {
+  of(gid) { const has = id => { const [k, im] = id.split('|'), f = k.startsWith(gid + '-') && findLesson(k); return !!f && f.L.q.some(q => q.im === im); }; return window.JMRV ? JMRV.waiting(rvMap(), has) : { due: [], next: null }; },
+  start(gid) { const items = review.of(gid).due.slice(0, 10).map(id => { const [key, im] = id.split('|'), i = findLesson(key).L.q.findIndex(q => q.im === im); S.open.delete(`${key}:${i}`); S.ansOpen.delete(`${key}:${i}`); return { key, i }; }); if (!items.length) return; S.run = { items, idx: 0, end: null, done: false, start: Date.now(), review: gid, seen: {} }; location.hash = 'run'; }
+};
+const JM = window.JM = { review, S, C, $, store, esc, rich, tex, cleanQ, stepsHTML, exHTML, wireEx, G_, lessonsOf, findLesson, neighbours, loadNotes, loadSol, loadImg, lessonStats, gradeStats, pbar, saveProg, setNav, setGC, norm, searchIdx, toast, lessonHead, render, GSHORT, TN, LV, LVN, LVX, STATIC, routes: [] };
 if (window.JMT && !window.JM_PREVIEW) JMT.initCounters();
 window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r.json()).then(d => { S.data = d; if (!S.data.grades.find(g => g.id === S.grade)) S.grade = '8'; renderBar(); render(); })
   .catch(() => { $('#app').innerHTML = '<div class="wrap empty">لم تفتح بيانات الدروس. أعد تحميل الصفحة.</div>'; }));
 })();
 </script>
 <script src="remember.js?v=1"></script>
-<script src="pages.js?v=20261227a"></script>
+<script src="review.js?v=1"></script>
+<script src="pages.js?v=20261227b"></script>
 
 </body>
 </html>

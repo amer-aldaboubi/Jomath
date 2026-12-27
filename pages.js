@@ -66,6 +66,11 @@ function viewGrades() {
   appBar(); tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
 }
 
+// book questions he did not get right: they come back on a set day
+function again(G) {
+  const w = JM.review.of(G.id), n = Math.min(10, w.due.length); if (!n && !w.next) return '';
+  return `<section class="o2"><h2 class="t1">حاول مرة ثانية</h2><p class="say">${n ? `${count(n, Q_)} من الكتاب لم ${n === 1 ? 'تحله' : n === 2 ? 'تحلهما' : 'تحلها'} حلًا صحيحًا من قبل.${w.due.length > n ? ` وبعدها ${count(w.due.length - n, Q_)}.` : ''}` : `لا شيء اليوم. يعود إليك ${count(w.next.n, Q_)} ${JMRV.day(w.next.d)}.`}</p>${n ? '<div class="rowx"><button type="button" class="big" id="rvgo">ابدأ</button></div>' : ''}</section>`;
+}
 /* ---------- the book of one class ---------- */
 function viewGrade(gid) {
   quiet(); const G = G_(gid); S.grade = G.id; store.set('jm_grade', G.id); setNav('home'); setGC(G.id);
@@ -85,10 +90,12 @@ function viewGrade(gid) {
     <div class="wrapx two book"><div class="c1">
       <section class="o1"><h2 class="t1">أكمل من هنا</h2><a class="go ib" href="#n-${last.key}"><span class="no">${last.L.n}</span><span class="tx1"><b>${esc(bare(last.L.t))}</b><span>الوحدة ${last.U.u}: ${esc(bare(last.U.t))}</span></span>${ico('left').replace('<svg', '<svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round"')}</a></section>
       <section class="o2"><h2 class="t1">تدريب اليوم</h2><p class="say">${done === 5 ? 'أنهيت أسئلة اليوم. نلتقي غدًا.' : '5 أسئلة: من درسك، ومما أخطأت فيه، ومن وحدة سابقة.'}</p><div class="rowx"><div class="five" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => box(today && today.m[today.s[i]], i)).join('')}</div><a class="big${done === 5 ? ' line' : ''}" href="#daily">${done === 0 ? 'ابدأ' : done < 5 ? 'أكمل' : 'نتيجتك'}</a></div></section>
+      ${again(G)}
       <section id="wod" class="o4"></section>
       <section class="o5"><h2 class="t1">أدوات</h2><ul class="idx"><li><a href="play/#g${G.id}"><b>ألعاب الدروس</b><i></i><span>لعبة لكل درس</span></a></li>${G.id === '12' ? row('min', 'الأسئلة الوزارية', '2023 إلى 2026') : ''}${row('sheets', 'أوراق العمل', 'لكل درس ووحدة')}${row('test', 'اختبار تبنيه بنفسك', 'اختر الدروس والمستوى')}${row('progress', 'أين أنا الآن؟', 'أضعف دروسك أولًا')}</ul></section>
     </div><div class="c2"><section><h2 class="t1">الفهرس</h2><div class="units">${units}</div></section></div></div>`;
   appBar();
+  const ra = $('#rvgo'); if (ra) ra.onclick = () => JM.review.start(G.id);
   $$('[data-tm]').forEach(b => b.onclick = () => { pick[G.id] = b.dataset.tm; viewGrade(G.id); });
   $$('.un>button').forEach(b => b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; open[ok] = o ? +b.dataset.u : 0;
     $$('.un>button').forEach(x => { const on = x === b && o; x.setAttribute('aria-expanded', String(on)); x.nextElementSibling.hidden = !on; }); });

@@ -122,11 +122,11 @@ function buildDock() {
   if (dock) return dock;
   dock = document.createElement('aside'); dock.className = 'tdock'; dock.hidden = true; dock.setAttribute('aria-label', 'أدوات الحل');
   dock.innerHTML = `<div class="tdh"><div class="ttabs" role="tablist">${Object.entries(TOOLS).map(([k, n]) => `<button type="button" role="tab" data-tab="${k}">${ICON[k]}${n}</button>`).join('')}</div><button type="button" class="tclose" aria-label="إغلاق الأدوات">✕</button></div>
-  <div class="tpane" data-pane="c">${calcHTML()}</div><div class="tpane" data-pane="g">${graphHTML()}</div><div class="tpane" data-pane="t">${tableHTML()}</div>`;
+  <div class="tpane tcalc" data-pane="c"></div><div class="tpane" data-pane="g">${graphHTML()}</div><div class="tpane" data-pane="t">${tableHTML()}</div>`;
   document.body.appendChild(dock);
   dock.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openTool(b.dataset.tab));
   $('.tclose', dock).onclick = () => { dock.hidden = true; document.body.classList.remove('tool-open'); };
-  wireCalc(); wireGraph(); wireTable();
+  wireGraph(); wireTable();
   return dock;
 }
 function addFab() {
@@ -136,38 +136,22 @@ function addFab() {
   document.body.appendChild(fab);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFab); else addFab();
+// the calculator (calc.js) is loaded the first time it is opened
+function openCalc() {
+  if (window.APCalcUI) return window.APCalcUI.open(); if (window.APCALC_HOST) return;
+  window.APCALC_HOST = dock.querySelector('[data-pane=c]'); const s = document.createElement('script'); s.src = 'calc.js?v=1';
+  s.onload = () => window.APCalcUI.open(); s.onerror = () => { window.APCALC_HOST = null; dock.querySelector('[data-pane=c]').innerHTML = '<p style="padding:16px">لم تفتح الآلة الحاسبة. تأكد من الإنترنت واضغط مرة ثانية.</p>'; }; document.head.appendChild(s);
+}
 function openTool(k) {
   buildDock(); dock.hidden = false; document.body.classList.add('tool-open'); store.set('jm_tool', k);
   dock.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k)));
   dock.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== k);
   if (k === 'g') setTimeout(drawGraph, 0);
-  if (k === 'c') setTimeout(() => $('#cIn', dock).focus({ preventScroll: true }), 0);
+  if (k === 'c') openCalc();
 }
 
-/* ---------- calculator ---------- */
-const C = { mode: 'calc', deg: true, ans: 0, frac: false, shift: false, mem: 0 };
-function calcHTML() {
-  const K = [
-    ['SHIFT', 'sh', 'fn'], ['DEG', 'deg', 'fn'], ['S⇔D', 'sd', 'fn'], ['(', '(', 'op'], [')', ')', 'op'],
-    ['sin', 'sin(', 'fn', 'sin⁻¹', 'asin('], ['cos', 'cos(', 'fn', 'cos⁻¹', 'acos('], ['tan', 'tan(', 'fn', 'tan⁻¹', 'atan('], ['log', 'log10(', 'fn', '10ˣ', '10^('], ['ln', 'ln(', 'fn', 'eˣ', 'e^('],
-    ['√', 'sqrt(', 'fn', '∛', 'cbrt('], ['x²', '^2', 'fn', 'x³', '^3'], ['xʸ', '^', 'fn', 'ʸ√x', 'nthRoot('], ['x⁻¹', '^(-1)', 'fn', 'x!', '!'], ['|x|', 'abs(', 'fn', '%', '/100'],
-    ['7', '7'], ['8', '8'], ['9', '9'], ['DEL', 'del', 'del'], ['AC', 'ac', 'del'],
-    ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op'], ['÷', '/', 'op'],
-    ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'op'], ['−', '-', 'op'],
-    ['0', '0'], ['.', '.'], ['π', 'pi', 'fn', 'e', 'e'], ['Ans', 'Ans', 'fn', 'x', 'x'], ['=', 'eq', 'eq']
-  ];
-  return `<div class="cmode" role="tablist"><button type="button" data-cm="calc" aria-selected="true">حساب</button><button type="button" data-cm="solve">حل معادلة</button><button type="button" data-cm="stat">إحصاء</button><button type="button" data-cm="frac">تحليل وكسور</button></div>
-  <div class="cscreen" dir="ltr"><div class="cflags"><span id="cDeg">D</span><span id="cSh"></span><span id="cModeL">COMP</span></div>
-    <input id="cIn" class="cin" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="المدخل" placeholder="0">
-    <div class="cprev" id="cPrev"></div><div class="cout" id="cOut">0</div></div>
-  <div class="chelp" id="cHelp"></div>
-  <div class="ckeys" dir="ltr">${K.map(([l, v, c, sl, sv]) => `<button type="button" class="ck ${c || 'num'}" data-k="${esc(v)}"${sv ? ` data-sk="${esc(sv)}"` : ''}>${sl ? `<small>${sl}</small>` : ''}${l}</button>`).join('')}</div>`;
-}
-const HELP = {
-  calc: '', solve: 'اكتب معادلة بالمتغيّر x، مثل: <code>2x^2-3x-5=0</code> أو <code>x^3=x+1</code> ثم اضغط =. تظهر الحلول الحقيقية.',
-  stat: 'اكتب القيم مفصولة بفواصل، مثل: <code>12, 15, 15, 18, 21</code>. وللتكرارات اكتب القيمة:التكرار مثل <code>2:3, 4:5, 6:2</code>.',
-  frac: 'اكتب عددًا أو عبارة: يظهر الناتج كسرًا، وتحليل العدد الصحيح إلى عوامله الأولية، وتبسيط الجذر. أو اكتب كثير حدود بالمتغيّر x لتحليله إن أمكن، مثل <code>x^2-5x+6</code>.'
-};
+/* ---------- used by the table and graph (the calculator itself is calc.js) ---------- */
+const C = { deg: true, ans: 0, mem: 0 };
 function trigScope() {
   const m = M(), k = C.deg ? Math.PI / 180 : 1;
   const r = v => (Math.abs(v) < 1e-13 ? 0 : v);
@@ -177,56 +161,6 @@ function trigScope() {
     Ans: C.ans, x: C.mem
   };
 }
-function calcPrep(s) { return norm(s).replace(/\bAns\b/g, 'Ans').replace(/(\d)!/g, 'factorial($1)').replace(/\)!/g, ')!'); }
-function fmt(v) {
-  const m = M();
-  if (v && v.isComplex) { if (Math.abs(v.im) < 1e-12) v = v.re; else return m.format(v, { precision: 10 }); }
-  if (typeof v !== 'number') return m.format(v, { precision: 10 });
-  if (!isFinite(v)) return 'Math ERROR';
-  if (C.frac) { const f = toFrac(v); if (f) return f; }
-  const a = Math.abs(v);
-  if (a !== 0 && (a >= 1e10 || a < 1e-9)) return v.toExponential(9).replace(/\.?0+e/, '×10^').replace('×10^+', '×10^');
-  return String(+v.toPrecision(10));
-}
-function toFrac(v) {
-  if (Number.isInteger(v)) return null;
-  try { const f = frac3(v); if (f.d > 100000) return surd(v); const s = (f.s < 0 ? '-' : '') + f.n + '/' + f.d; if (Math.abs(f.s * f.n / f.d - v) < 1e-12) return s; } catch (e) { }
-  return surd(v);
-}
-function surd(v) { // a√b / c recognition
-  for (let b = 2; b <= 200; b++) { if (Math.sqrt(b) % 1 === 0) continue; const q = v / Math.sqrt(b); try { const f = frac3(q); if (f.d <= 50 && f.n <= 500 && Math.abs(f.s * f.n / f.d - q) < 1e-10) { const a = f.s * f.n; return `${a === 1 ? '' : a === -1 ? '-' : a}√${b}${f.d > 1 ? '/' + f.d : ''}`; } } catch (e) { } }
-  return null;
-}
-function calcEval() {
-  const inp = $('#cIn', dock).value, out = $('#cOut', dock);
-  if (!inp.trim()) return;
-  try {
-    if (C.mode === 'solve') out.innerHTML = solveEq(inp);
-    else if (C.mode === 'stat') out.innerHTML = statOf(inp);
-    else if (C.mode === 'frac') out.innerHTML = fracOf(inp);
-    else { const v = M().evaluate(calcPrep(inp), trigScope()); C.ans = typeof v === 'number' ? v : (v && v.isComplex && Math.abs(v.im) < 1e-12 ? v.re : v); out.textContent = fmt(C.ans); }
-  } catch (e) { out.textContent = /ERROR/.test(e.message) ? e.message : 'Syntax ERROR'; }
-}
-function solveEq(s) {
-  let [l, r] = norm(s).split('='); r = r === undefined ? '0' : r;
-  const f = M().compile(`(${l})-(${r})`), sc = trigScope();
-  const F = x => { try { const v = f.evaluate(Object.assign({}, sc, { x })); return typeof v === 'number' ? v : (v.isComplex && Math.abs(v.im) < 1e-9 ? v.re : NaN); } catch (e) { return NaN; } };
-  const roots = []; const add = x => { if (isFinite(x) && Math.abs(F(x)) < 1e-7 && !roots.some(y => Math.abs(y - x) < 1e-6)) roots.push(x); };
-  const N = 40000, A = -1000, B = 1000; let px = A, pv = F(A);
-  for (let k = 1; k <= N; k++) {
-    const x = A + (B - A) * k / N, v = F(x);
-    if (isFinite(pv) && isFinite(v)) {
-      if (pv === 0) add(px);
-      else if (pv * v < 0) { let a = px, b = x, fa = pv; for (let it = 0; it < 80; it++) { const m = (a + b) / 2, fm = F(m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } } add((a + b) / 2); }
-      else if (Math.abs(v) < 1e-3) { let x0 = x; for (let it = 0; it < 50; it++) { const h = 1e-6, d = (F(x0 + h) - F(x0 - h)) / (2 * h); if (!d) break; x0 -= F(x0) / d; } add(x0); }
-    }
-    px = x; pv = v;
-  }
-  roots.sort((a, b) => a - b);
-  if (!roots.length) return '<span class="cr">لا توجد حلول حقيقية في الفترة [−1000، 1000]</span>';
-  return roots.slice(0, 8).map((x, k) => `<span class="cr">x<sub>${k + 1}</sub> = ${esc(fmtR(x))}</span>`).join('');
-}
-const fmtR = x => { const r = Math.round(x * 1e9) / 1e9; const f = toFrac(r); return Number.isInteger(r) ? String(r) : (f ? `${f} ≈ ${+r.toPrecision(8)}` : String(+r.toPrecision(10))); };
 function statOf(s) {
   const vals = [];
   topsplit(norm(s).replace(/\s+/g, ',')).forEach(t => { const [v, f] = t.split(':'); const n = f === undefined ? 1 : +M().evaluate(f); const x = +M().evaluate(v); for (let k = 0; k < n; k++) vals.push(x); });
@@ -239,70 +173,6 @@ function statOf(s) {
   const r = x => String(+x.toPrecision(8));
   const rows = [['n العدد', n], ['Σx المجموع', r(sum)], ['x̄ الوسط الحسابي', r(mean)], ['الوسيط', r(med(a))], ['المنوال', mode], ['المدى', r(a[n - 1] - a[0])], ['Q₁ الربيع الأدنى', n > 1 ? r(med(lo)) : '-'], ['Q₃ الربيع الأعلى', n > 1 ? r(med(hi)) : '-'], ['σ الانحراف المعياري (مجتمع)', r(Math.sqrt(ss / n))], ['s الانحراف المعياري (عيّنة)', n > 1 ? r(Math.sqrt(ss / (n - 1))) : '-'], ['σ² التباين', r(ss / n)]];
   return `<table class="cst">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
-}
-function primeF(n) { const f = []; let d = 2; while (n > 1 && d * d <= n) { while (n % d === 0) { f.push(d); n /= d; } d++; } if (n > 1) f.push(n); const c = {}; f.forEach(p => c[p] = (c[p] || 0) + 1); return Object.entries(c).map(([p, k]) => k > 1 ? `${p}<sup>${k}</sup>` : p).join(' × '); }
-function fracOf(s) {
-  const t = norm(s); const out = [];
-  if (/x/.test(t)) {
-    const fz = factorPoly(t); out.push(fz ? `<span class="cr">${esc(fz)}</span>` : '<span class="cr">لا يمكن تحليلها إلى عوامل نسبية</span>');
-    return out.join('');
-  }
-  const v = M().evaluate(t, trigScope()); const num = typeof v === 'number' ? v : v.re;
-  const fr = toFrac(num); out.push(`<span class="cr">${esc(fr || fmt(num))}</span>`);
-  if (fr && !fr.includes('√')) { const f = frac3(num); const w = Math.trunc(f.n / f.d); if (w && f.d > 1) out.push(`<span class="cr small">عدد كسري: ${f.s < 0 ? '-' : ''}${w} و ${f.n % f.d}/${f.d}</span>`); }
-  out.push(`<span class="cr small">عشري: ${+num.toPrecision(10)}</span>`);
-  if (Number.isInteger(num) && Math.abs(num) > 1 && Math.abs(num) < 1e12) out.push(`<span class="cr small">التحليل إلى عوامل أولية: ${num < 0 ? '−1 × ' : ''}${primeF(Math.abs(num))}</span>`);
-  if (Number.isInteger(num) && num > 1) { let a = 1, b = num; for (let k = Math.floor(Math.sqrt(num)); k > 1; k--) if (num % (k * k) === 0) { a = k; b = num / (k * k); break; } if (a > 1) out.push(`<span class="cr small">√${num} = ${a}√${b}</span>`); }
-  return out.join('');
-}
-function factorPoly(t) { // integer-coefficient polynomial in x up to degree 6, rational roots
-  let co; try { const r = M().rationalize(t, {}, true); if (!r.coefficients || !r.coefficients.length) return null; co = r.coefficients.map(c => +c); if (r.denominator && r.denominator.toString() !== '1') return null; } catch (e) { return null; }
-  while (co.length && Math.abs(co[co.length - 1]) < 1e-12) co.pop();
-  if (co.length < 3 || co.some(c => !Number.isInteger(c))) return null;
-  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
-  let g = co.reduce((a, c) => gcd(a, c), 0); if (co[co.length - 1] < 0) g = -g;
-  let p = co.map(c => c / g); const fac = [];
-  const divs = n => { n = Math.abs(n); const d = []; for (let k = 1; k <= n; k++) if (n % k === 0) d.push(k); return d; };
-  let zeros = 0; while (p.length > 1 && p[0] === 0) { p.shift(); zeros++; }
-  let changed = true;
-  while (p.length > 2 && changed) {
-    changed = false;
-    for (const q of divs(p[p.length - 1])) { for (const r0 of divs(p[0])) { for (const sg of [1, -1]) {
-      const r = sg * r0 / q; const val = p.reduce((a, c, k) => a + c * r ** k, 0);
-      if (Math.abs(val) < 1e-9) { // divide by (q x - sg r0)
-        const hi = [...p].reverse(); const out = []; let carry = 0;
-        for (let k = 0; k < hi.length - 1; k++) { const c = (hi[k] + carry) / q; out.push(c); carry = c * sg * r0; }
-        p = out.reverse(); fac.push(`(${q === 1 ? '' : q}x ${sg * r0 > 0 ? '−' : '+'} ${r0})`); changed = true; break;
-      } } if (changed) break; } if (changed) break; }
-  }
-  if (!fac.length && !zeros && Math.abs(g) === 1) return null;
-  const rest = p.length > 1 ? polyStr(p) : (p[0] === 1 ? '' : String(p[0]));
-  return `${g === 1 ? '' : g === -1 ? '−' : g}${zeros ? (zeros > 1 ? `x^${zeros}` : 'x') : ''}${fac.join('')}${rest && rest !== '1' ? (fac.length || zeros ? `(${rest})` : rest) : ''}`;
-}
-function polyStr(p) { return p.map((c, k) => [c, k]).reverse().filter(([c]) => c).map(([c, k], j) => `${c < 0 ? (j ? ' − ' : '−') : (j ? ' + ' : '')}${Math.abs(c) === 1 && k ? '' : Math.abs(c)}${k ? (k > 1 ? `x^${k}` : 'x') : ''}`).join(''); }
-function wireCalc() {
-  const inp = $('#cIn', dock), prev = $('#cPrev', dock);
-  const upd = () => { const t = preview(calcPrep(inp.value).replace(/\bAns\b/g, 'Ans')); if (t && window.katex) { try { katex.render(t, prev, { throwOnError: false }); } catch (e) { prev.textContent = ''; } } else prev.textContent = ''; };
-  inp.addEventListener('input', upd);
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); calcEval(); } });
-  const ins = v => { const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + v + inp.value.slice(b); const p = a + v.length; inp.setSelectionRange(p, p); upd(); };
-  dock.querySelectorAll('.ck').forEach(b => b.onclick = () => {
-    let k = b.dataset.k;
-    if (C.shift && b.dataset.sk) { k = b.dataset.sk; C.shift = false; $('#cSh', dock).textContent = ''; }
-    if (k === 'sh') { C.shift = !C.shift; $('#cSh', dock).textContent = C.shift ? 'S' : ''; return; }
-    if (k === 'deg') { C.deg = !C.deg; $('#cDeg', dock).textContent = C.deg ? 'D' : 'R'; b.textContent = C.deg ? 'DEG' : 'RAD'; return calcEval(); }
-    if (k === 'sd') { C.frac = !C.frac; if (C.mode === 'calc') $('#cOut', dock).textContent = fmt(C.ans); return; }
-    if (k === 'eq') return calcEval();
-    if (k === 'ac') { inp.value = ''; $('#cOut', dock).textContent = '0'; upd(); return; }
-    if (k === 'del') { const a = inp.selectionStart ?? inp.value.length; if (a > 0) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); inp.setSelectionRange(a - 1, a - 1); } upd(); return; }
-    if (k === 'x' && C.mode !== 'solve' && C.mode !== 'frac') k = 'x';
-    ins(k); if (!matchMedia('(pointer:coarse)').matches) inp.focus();
-  });
-  dock.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => {
-    C.mode = b.dataset.cm; dock.querySelectorAll('[data-cm]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-    $('#cModeL', dock).textContent = { calc: 'COMP', solve: 'SOLVE', stat: 'STAT', frac: 'FRAC' }[C.mode];
-    $('#cHelp', dock).innerHTML = HELP[C.mode]; $('#cOut', dock).textContent = ''; inp.focus();
-  });
 }
 
 /* ---------- graph ---------- */
