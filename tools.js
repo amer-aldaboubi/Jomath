@@ -15,13 +15,36 @@ function norm(s) {
   s = s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
   s = s.replace(/٫/g, '.').replace(/[،؛]/g, ',').replace(/\s+(أو|او|or|و)\s+/g, ',');
   s = s.replace(/[×✕·]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-').replace(/π/g, 'pi').replace(/[°%]/g, '')
-    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=')
+    
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m, i, t) => { const d = [...m].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)).map(k => k === 10 ? '-' : k).join(''); return /^\d+$/.test(d) && !/^\s*[\d.]/.test(t.slice(i + m.length)) ? '^' + d : '^(' + d + ')*'.slice(0, /^\s*[\d.]/.test(t.slice(i + m.length)) ? 2 : 1); })
+    .replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=')
     .replace(/س/g, 'x').replace(/ص/g, 'y').replace(/\bln\b/g, 'log').replace(/θ/g, 'theta');
   s = s.replace(/√\s*(\d+(\.\d+)?|[a-z])/g, 'sqrt($1)').replace(/√/g, 'sqrt');
   s = s.replace(/([a-zA-Z]+)\s*\(/g, (m, w) => FUNCS.has(w) ? w + '(' : (w.length === 1 ? w + '*(' : w + '('));
   s = s.replace(/\)\s*\(/g, ')*(');
   return s;
 }
+/* what a student types looks like maths while he types: x^2 is shown as x², sqrt as √, pi as π (norm() reads both) */
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻', up1 = d => [...d].map(c => SUP[c === '-' ? 10 : +c]).join('');
+function pretty(s, all) {
+  return String(s == null ? '' : s).replace(/sqrt/g, '√').replace(/pi(?![a-z])/g, 'π').replace(/\^\(?(-?\d+)\)/g, (m, d) => m[1] === '(' ? up1(d) : m)
+    .replace(all ? /\^(-?\d+)/g : /\^([2-9]|-?\d+(?=[^\d]))/g, (m, d) => up1(d));
+}
+const MATHBOX = 'input[data-gf],input#tF,input#tG,input.ain';
+function prettyBox(i) { const v = i.value, p = pretty(v); if (p === v) return; const c = pretty(v.slice(0, i.selectionStart)).length; i.value = p; try { i.setSelectionRange(c, c); } catch (e) { } }
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches(MATHBOX)) prettyBox(e.target); }, true);
+document.addEventListener('focusout', e => { const i = e.target; if (i.matches && i.matches(MATHBOX)) { const p = pretty(i.value, 1); if (p !== i.value) { i.value = p; i.dispatchEvent(new Event('input', { bubbles: true })); } } });
+let lastBox = null;
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(MATHBOX)) lastBox = e.target; });
+/** A row of signs that a phone keyboard hides. They go where the cursor is. */
+const signRow = () => `<div class="sgn" dir="ltr" role="group" aria-label="رموز">${[['x', 'x'], ['²', 'x²'], ['³', 'x³'], ['^', 'xⁿ'], ['√(', '√'], ['/', '÷'], ['(', '('], [')', ')'], ['π', 'π']].map(([v, t]) => `<button type="button" data-sg="${v}">${t}</button>`).join('')}</div>`;
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-sg]')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-sg]'); if (!b) return; const zone = b.closest('.tool,.tdock') || document;
+  let i = lastBox && lastBox.isConnected && zone.contains(lastBox) ? lastBox : [...zone.querySelectorAll(MATHBOX)].find(x => x.offsetParent); if (!i) return;
+  const at = document.activeElement === i || lastBox === i ? i.selectionStart : i.value.length, end = Math.max(at, i.selectionEnd || at), v = b.dataset.sg, power = '²³^'.includes(v) && !/[\w)²³π]$/.test(i.value.slice(0, at)) ? 'x' + v : v;
+  i.focus(); i.value = i.value.slice(0, at) + power + i.value.slice(end); i.setSelectionRange(at + power.length, at + power.length); i.dispatchEvent(new Event('input', { bubbles: true }));
+});
 function topsplit(s) {
   const out = []; let d = 0, cur = '';
   for (const c of s) { if ('([{'.includes(c)) d++; if (')]}'.includes(c)) d--; if (d === 0 && (c === ',' || c === ';')) { out.push(cur); cur = ''; } else cur += c; }
@@ -179,12 +202,12 @@ function statOf(s) {
 const GCOL = ['#2457d6', '#d9283f', '#16a05d', '#c88a06', '#7b3fe4'];
 const G = { cx: 0, cy: 0, sc: 40, fns: [], pts: [], drag: null, mouse: null };
 function graphHTML() {
-  return `<div class="gfns" id="gFns"></div>
+  return `<div class="gfns" id="gFns"></div>${signRow()}
   <div class="grow"><button type="button" class="btn" id="gAdd">+ اقتران</button><button type="button" class="btn" id="gIn">تكبير +</button><button type="button" class="btn" id="gOut">تصغير −</button><button type="button" class="btn" id="gHome">الأصل</button></div>
   <div class="gwrap"><canvas id="gCv" aria-label="لوحة الرسم البياني"></canvas><div class="gtip" id="gTip" dir="ltr"></div></div>
-  <p class="ghint">اكتب الاقتران مثل <code>y=x^2-4x+3</code> أو <code>sin(x)</code> أو مستقيمًا رأسيًا <code>x=2</code>، أو نقاطًا <code>(1,2), (3,-1)</code>. اسحب لتحريك المستوى، واستخدم عجلة الفأرة أو إصبعين للتكبير. تظهر نقاط التقاطع مع المحورين وبين المنحنيات عند لمسها.</p>`;
+  <p class="ghint">اكتب الاقتران مثل <code>y=x²-4x+3</code> أو <code>sin(x)</code> أو مستقيمًا رأسيًا <code>x=2</code>، أو نقاطًا <code>(1,2), (3,-1)</code>. اسحب لتحريك المستوى، واستخدم عجلة الفأرة أو إصبعين للتكبير. تظهر نقاط التقاطع مع المحورين وبين المنحنيات عند لمسها.</p>`;
 }
-function fnRow(v, k) { return `<div class="gfn"><i style="background:${GCOL[k % GCOL.length]}"></i><input dir="ltr" type="text" value="${esc(v)}" data-gf="${k}" placeholder="y = …" aria-label="الاقتران ${k + 1}" autocomplete="off" spellcheck="false"><button type="button" data-gx="${k}" aria-label="حذف">✕</button></div>`; }
+function fnRow(v, k) { return `<div class="gfn"><i style="background:${GCOL[k % GCOL.length]}"></i><input dir="ltr" type="text" value="${esc(pretty(v, 1))}" data-gf="${k}" placeholder="y = …" aria-label="الاقتران ${k + 1}" autocomplete="off" spellcheck="false"><button type="button" data-gx="${k}" aria-label="حذف">✕</button></div>`; }
 function wireGraph() {
   const box = $('#gFns', dock);
   let rows = JSON.parse(store.get('jm_gfns') || '["y=x^2-2x-3",""]');
@@ -265,7 +288,7 @@ const r4 = v => { const r = Math.round(v * 1e4) / 1e4; return Object.is(r, -0) ?
 /* ---------- table ---------- */
 function tableHTML() {
   return `<div class="cmode" role="tablist"><button type="button" data-tm="f" aria-selected="true">جدول قيم اقتران</button><button type="button" data-tm="d">جدول بيانات</button></div>
-  <div data-tp="f"><div class="trow"><label>f(x) =<input dir="ltr" id="tF" type="text" value="x^2-2x-3" autocomplete="off" spellcheck="false"></label></div>
+  <div data-tp="f"><div class="trow"><label>f(x) =<input dir="ltr" id="tF" type="text" value="x²-2x-3" autocomplete="off" spellcheck="false"></label></div>
     <div class="trow"><label>g(x) =<input dir="ltr" id="tG" type="text" placeholder="اختياري" autocomplete="off" spellcheck="false"></label></div>
     <div class="trow three"><label>البداية<input dir="ltr" id="tA" type="text" value="-3"></label><label>النهاية<input dir="ltr" id="tB" type="text" value="5"></label><label>الخطوة<input dir="ltr" id="tS" type="text" value="1"></label></div>
     <div class="grow"><button type="button" class="btn pri" id="tGo">أنشئ الجدول</button><button type="button" class="btn" id="tPlot">ارسمه بيانيًا</button></div>
@@ -301,5 +324,5 @@ function wireTable() {
   $('#dStat', dock).onclick = () => { const [xs, fs] = vals(); const s = xs.map((x, k) => x ? `${x}:${fs[k] || 1}` : '').filter(Boolean).join(','); try { $('#dOut', dock).innerHTML = statOf(s); } catch (e) { $('#dOut', dock).innerHTML = '<p class="ghint">أدخل القيم أولًا.</p>'; } };
 }
 
-window.JMT = { check, preview, chips, openTool, norm, initCounters, solvedOnce, mySolved, stats, ICON, TOOLS };
+window.JMT = { check, pretty, preview, chips, openTool, norm, initCounters, solvedOnce, mySolved, stats, ICON, TOOLS };
 })();

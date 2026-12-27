@@ -418,7 +418,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261228b">
+<link rel="stylesheet" href="look.css?v=20261228d">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -491,7 +491,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="lib/katex-0.16.11.min.js"></script>
 <script src="lib/math-15.3.0.min.js"></script>
-<script src="tools.js?v=20261227b"></script>
+<script src="tools.js?v=20261228a"></script>
 <script src="config.js?v=5"></script>
 <script>
 (() => {
@@ -654,7 +654,7 @@ function renderBar() {
   const w = $('#who'), lb = $('#loginBtn'), sb = $('#subBtn');
   if (S.user) {
     const tag = S.admin ? '<span class="badge">مشرف</span>' : (isSub() ? `<span class="badge">مشترك حتى ${S.sub.toLocaleDateString('ar-JO-u-nu-latn')}</span>` : '');
-    w.innerHTML = `${esc(S.user.displayName || S.user.email || '')} ${tag}` + (S.admin ? ' <a href="#admin">لوحة التحكم</a>' : '');
+    w.innerHTML = `<span class="${S.admin ? 'wn' : ''}">${esc(S.user.displayName || S.user.email || '')} ${tag}</span>` + (S.admin ? ' <a href="#admin">لوحة التحكم</a>' : '');
     lb.textContent = 'خروج';
   } else { w.textContent = ''; lb.textContent = 'تسجيل الدخول'; }
   sb.hidden = STATIC || !S.solOn || isSub() || S.admin;
@@ -715,7 +715,7 @@ function lessonToc(f, kind) {
 function neighbours(f) { const all = lessonsOf(f.G); const i = all.findIndex(x => x.key === f.key); return [all[i - 1], all[i + 1]]; }
 function lessonHead(f, kind) {
   const { G, T, U, L } = f, tab = (k, h, t) => `<a href="#${h}-${f.key}" aria-current="${kind === k ? 'page' : 'false'}">${t}</a>`;
-  return `<div class="lhead"><div class="crumb"><a href="#g-${G.id}">${GSHORT[G.id]}</a> · ${TN[T.t]} · الوحدة ${U.u}: ${esc(U.t)} · الدرس ${L.n}</div>
+  return `<div class="lhead"><div class="crumb"><a href="#g-${G.id}">${GSHORT[G.id]}</a><span class="cx"> · ${TN[T.t]}</span> · الوحدة ${U.u}<span class="cx">: ${esc(U.t)}</span> · الدرس ${L.n}</div>
     <h1>${esc(L.t)}</h1>
     <div class="tabs">${tab('n', 'n', '<i>1</i>تعلّم')}${tab('q', 'q', '<i>2</i>تدرّب')}${tab('t', 't', '<i>3</i>اختبر')}${tab('w', 'x', 'المزيد')}</div></div>`;
 }
@@ -742,7 +742,7 @@ const blocksHTML = list => list.map(b => {
     return '';
   }).join('');
 /** An example that is worked out in full. */
-const shownHTML = b => `<div class="ex"><div class="eq">${rich(cleanQ(b.q))}</div>${stepsHTML(b.steps || []).replace(/<li hidden>/g, '<li>')}<div class="exa"><b>الجواب:</b> ${rich(b.a)}</div></div>`;
+const shownHTML = (b, i, A) => `<div class="ex">${A && A.length > 1 ? `<b class="exn">مثال ${i + 1}</b>` : ''}<div class="eq">${rich(cleanQ(b.q))}</div>${stepsHTML(b.steps || []).replace(/<li hidden>/g, '<li>')}<div class="exa"><b>الجواب:</b> ${rich(b.a)}</div></div>`;
 /** An example done together: the reason of every step is there, its line of maths is hidden until the student has written it. */
 const weHTML = b => { const st = b.steps || []; return st.length ? `<div class="ex" data-we="0"><div class="eq">${rich(cleanQ(b.q))}</div>${b.opts ? `<ol class="exo">${b.opts.map((o, k) => `<li><b>${'أبجد'[k]})</b> ${rich(o)}</li>`).join('')}</ol>` : ''}<ol class="steps">${st.map(([m, r], i) => `<li><i>${i + 1}</i><div><p>${r ? rich(r) : `الخطوة ${i + 1}`}</p><button type="button" class="gapb"${i ? ' hidden' : ''}>اكتب هذا السطر، ثم اضغط لتتحقّق</button><div class="gapl"${i ? '' : ' hidden'}></div><div class="mth hw" hidden data-t="\\displaystyle ${esc(m)}"></div></div></li>`).join('')}</ol><div class="exa" hidden><b>الجواب:</b> ${rich(b.a)}</div><button type="button" class="lnk" data-weagain hidden>أخفِ الحل وحاول مرة ثانية</button></div>` : exHTML(b); };
 const LVX = { med: 'medium', chal: 'challenge' };
@@ -773,7 +773,7 @@ function wireEx(root) {
 }
 /** Lessons that have a moving lesson in learn/. */
 const LEARN = { '10-t1-2-1': 'ثلاث قواعد: العمود على الوتر، والمماس، والمماسان.', '10-t1-2-3': 'خمس قواعد: المركزية، ومقابل القطر، والقوس الواحد، والرباعي الدائري، والمماسية.', '7-t1-4-2': 'القواعد: المتوازيات.', '7-t1-4-3': 'القواعد: المثلث.', '7-t1-4-4': 'القواعد: المضلع.', '7-t1-4-5': 'القواعد: الدوران.', '8-t1-1-3': 'القواعد: فيثاغورس.', '8-t1-3-2': 'القواعد: الميل.', '8-t1-3-3': 'القواعد: الميل والمقطع.', '8-t1-3-5': 'القواعد: التوازي والتعامد.', '8-t2-5-3': 'القواعد: خط الأعداد.', '8-t2-6-1': 'القواعد: مستقيمان.', '8-t2-7-6': 'القواعد: التمدد.', '9-t1-2-3': 'القواعد: الجذور، الرأس.', '9-t1-2-4': 'القواعد: الرأس.', '9-t1-3-1': 'القواعد: الجذور.', '9-t1-3-4': 'القواعد: المميّز.', '9-t2-5-4': 'القواعد: النسب المثلثية.', '9-t2-8-3': 'القواعد: المدرج التكراري.', '10-t1-2-2': 'القواعد: القطاع.', '10-t1-2-4': 'القواعد: معادلة الدائرة.', '10-t1-3-1': 'القواعد: النسب المثلثية.', '10-t1-3-2': 'القواعد: منحنى الجيب.', '10-t1-3-3': 'القواعد: منحنى الجيب.', '10-t2-6-2': 'القواعد: المماس.', '10-t2-6-3': 'القواعد: العظمى والصغرى.', '10-t2-7-2': 'القواعد: الجمع، الضرب في عدد.', '10-t2-8-2': 'القواعد: التكراري التراكمي.', '11-t1-1-2': 'القواعد: الرأس.', '11-t1-2-2': 'القواعد: المماس.', '11-t1-2-3': 'القواعد: العظمى والصغرى.', '11-t2-4-3': 'القواعد: منحنى الجيب.', '11-t2-5-3': 'القواعد: التكامل.', '11-t2-6-1': 'القواعد: الأسي.', '11-t2-6-3': 'القواعد: اللوغاريتم.', '12-t2-7-2': 'القواعد: الطبيعي.', '12B-t2-4-1': 'القواعد: الارتباط.', '12B-t2-5-3': 'القواعد: الطبيعي.', '12B-t2-5-4': 'القواعد: الطبيعي.' };
-const learnCard = key => LEARN[key] ? `<div class="card" style="margin-bottom:18px;max-width:76ch"><h3>درس متحرك</h3><p>شاهد القاعدة خطوة خطوة، وحرّك النقاط بنفسك، ثم جرّب أسئلة بأرقام جديدة. ${LEARN[key]}</p><p style="margin-top:12px"><a class="btn pri" href="learn/${/^10-t1-2-[13]$/.test(key) ? 'index' : 'lesson'}.html#${key}">افتح الدرس المتحرك</a></p></div>` : '';
+const learnCard = key => LEARN[key] ? `<a class="mvl" href="learn/${/^10-t1-2-[13]$/.test(key) ? 'index' : 'lesson'}.html#${key}"><span><b>درس متحرك</b><small>شاهد القاعدة، ثم حرّكها بنفسك</small></span><i aria-hidden="true">←</i></a>` : '';
 async function viewNotes(key) {
   const f = findLesson(key); if (!f) return JM.grade(S.grade);
   setNav('home'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id); JM.opened(f);
@@ -781,9 +781,9 @@ async function viewNotes(key) {
   $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'n')}<div class="lgrid"><div id="nb"><div class="empty">لحظة، نفتح الدرس…</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
   const notes = await loadNotes(f.G.id);
   if (location.hash.slice(1) !== 'n-' + key) return;
-  $('#nb').innerHTML = learnCard(key) + noteBlocks(notes[key], key) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
-    + `<div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}<a class="btn pri" href="#q-${key}">تدرّب على الدرس</a>${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
-  tex($('#nb')); wireEx($('#nb')); JM.afterNotes($('#nb'), f); pushAds();
+  $('#nb').innerHTML = JM.jumps(notes[key], f.L) + learnCard(key) + noteBlocks(notes[key], key) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
+    + `<a class="big gop" href="#q-${key}">تدرّب على أسئلة الكتاب</a><div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
+  tex($('#nb')); wireEx($('#nb')); JM.afterNotes($('#nb'), f); JM.wireJumps($('#nb')); pushAds();
 }
 
 /** What else there is for the lesson: moving lesson, game, sheets, rules, cards. */
@@ -864,9 +864,9 @@ async function fillAns(box) {
   if (!parts || !parts.length) { box.innerHTML = '<div class="qph">الإجابات غير متوفرة بعد لهذا السؤال.</div>'; return; }
   const keyed = parts.some(p => p.k);
   const mkOn = keyed && store.get('jm_mk') === '1';
-  box.innerHTML = `${keyed ? `<button type="button" class="btn mkb" aria-pressed="${mkOn}">√ لوحة الرموز</button>` : ''}<div class="ahint"${mkOn ? ' hidden' : ''}>${keyed ? 'اكتب إجابتك ثم اضغط «تحقّق». للحلول المتعددة افصل بينها بفاصلة مثل <code>x=2, x=-3</code>، وللنقطة <code>(2,-1)</code>. استخدم <code>^</code> للأُس و<code>√</code> أو <code>sqrt()</code> للجذر و<code>pi</code> لـ π و<code>/</code> للكسر.' : 'هذا السؤال يُصحَّح ذاتيًا: حلّه في دفترك ثم أظهر الإجابة وقارن.'}</div>`
+  box.innerHTML = `${keyed ? `<button type="button" class="btn mkb" aria-pressed="${mkOn}">√ لوحة الرموز</button>` : ''}<div class="ahint"${mkOn ? ' hidden' : ''}>${keyed ? 'اكتب إجابتك ثم اضغط «تحقّق». للحلول المتعددة افصل بينها بفاصلة مثل <code>x=2, x=-3</code>، وللنقطة <code>(2,-1)</code>. للأُس اكتب <code>x^2</code> فيصير <code>x²</code>، وللجذر <code>sqrt</code> فيصير <code>√</code>، وللكسر <code>/</code>.' : 'هذا السؤال يُصحَّح ذاتيًا: حلّه في دفترك ثم أظهر الإجابة وقارن.'}</div>`
     + parts.map((p, j) => { const r = (S.res[id] || {})[j]; const sh = S.shown.has(id + ':' + j);
-      return `<div class="arow" data-j="${j}"><span class="itn">${esc(p.n)}</span>${p.k ? `<div class="af"><input type="text" dir="ltr" class="ain${r === 'ok' ? ' okb' : r === 'no' ? ' nob' : r === 'part' ? ' ptb' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابة الفرع ${esc(p.n)}" value="${esc(S.inp[id + ':' + j] || '')}"><div class="apv"></div></div><button type="button" class="btn" data-chk>تحقّق</button>` : '<span class="aself">يُصحَّح ذاتيًا</span>'}${noRev ? '' : `<button type="button" class="btn ghost" data-show>${sh ? 'إخفاء الإجابة' : 'أظهر الإجابة'}</button>`}<div class="afb" role="status"></div><div class="areveal hw"${sh ? '' : ' hidden'}>${p.a}</div></div>`; }).join('');
+      return `<div class="arow" data-j="${j}"><span class="itn">${esc(p.n)}</span>${p.k ? `<div class="af"><input type="text" dir="ltr" class="ain${r === 'ok' ? ' okb' : r === 'no' ? ' nob' : r === 'part' ? ' ptb' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابة الفرع ${esc(p.n)}" value="${esc(JMT.pretty(S.inp[id + ':' + j] || '', 1))}"><div class="apv"></div></div><button type="button" class="btn" data-chk>تحقّق</button>` : '<span class="aself">يُصحَّح ذاتيًا</span>'}${noRev ? '' : `<button type="button" class="btn ghost" data-show>${sh ? 'إخفاء الإجابة' : 'أظهر الإجابة'}</button>`}<div class="afb" role="status"></div><div class="areveal hw"${sh ? '' : ' hidden'}>${p.a}</div></div>`; }).join('');
   tex(box);
   const kb = box.querySelector('.mkb'); if (kb) kb.onclick = () => { store.set('jm_mk', mkOn ? '0' : '1'); document.querySelectorAll('[data-ansbox]').forEach(fillAns); };
   box.querySelectorAll('.arow').forEach(row => {
@@ -1173,7 +1173,7 @@ window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r
 </script>
 <script src="remember.js?v=1"></script>
 <script src="review.js?v=1"></script>
-<script src="pages.js?v=20261228b"></script>
+<script src="pages.js?v=20261228c"></script>
 
 </body>
 </html>

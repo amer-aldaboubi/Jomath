@@ -245,6 +245,18 @@ function linkWords(root, g, u) {
 /** The card that opens the game of the lesson (play/), with the best result on this device. */
 const gameCard = f => { let g = {}; try { g = (JSON.parse(localStorage.play_games || '{}') || {})[f.key] || {}; } catch (e) {}
   return `<a class="go ib gm" href="play/#${f.key}"><span class="no">${ico('game')}</span><span class="tx1"><b>${g.best ? 'العب مرة ثانية بأرقام جديدة' : 'العب لعبة الدرس'}</b><span>${g.best ? `أفضل نتيجة: ${g.best} من ${g.of} نجمة` : `مهمّات قصيرة، وآخرها ${f.G.id === '7' ? 'من تمارين الدرس' : 'أسئلة من الكتاب'}`}</span></span>${ico('left')}</a>`; };
+/* a lesson is long: a strip that stays on the screen takes him to each part of it */
+JM.jumps = (n, L) => {
+  if (!n) return ''; const ex = (n.blocks || []).some(b => b.t === 'example'), more = n.ex || [];
+  const a = [['.note', 'القاعدة', 1], ['.bnd.bi', 'أنا أحل', ex], ['.bnd.bw', 'نحل معًا', more.length > 0], ['.bnd.by', 'أنت تحل', more.length > 2], ['.mist', 'الأخطاء', L.m && L.m.length]].filter(x => x[2]);
+  return a.length < 3 ? '' : `<nav class="jmp" aria-label="أجزاء الدرس">${a.map(([s, t]) => `<button type="button" data-to="${s}">${t}</button>`).join('')}</nav>`;
+};
+JM.wireJumps = root => {
+  const nav = root.querySelector('.jmp'); if (!nav) return; const bs = [...nav.children], at = b => root.querySelector(b.dataset.to), low = () => nav.getBoundingClientRect().bottom + 10;
+  const mark = () => { if (!nav.isConnected) return removeEventListener('scroll', mark); let k = 0; bs.forEach((b, i) => { const e = at(b); if (e && e.getBoundingClientRect().top <= low() + 30) k = i; }); bs.forEach((b, i) => { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
+  bs.forEach(b => b.onclick = () => { const e = at(b); if (e) scrollTo({ top: scrollY + e.getBoundingClientRect().top - 62 - nav.offsetHeight - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+  addEventListener('scroll', mark, { passive: true }); mark();
+};
 JM.afterNotes = (root, f) => {
   $$('.fml .ft[data-t]', root).forEach(el => { el.dataset.fx = el.dataset.t; el.removeAttribute('data-t'); el.classList.add('fx'); }); fitFx(root); JM.fitM(root);
   const u = uid(f), a = (h, i, t, s) => `<a class="big line ib" href="#${h}">${ico(i)}${t}</a>`, pn = root.querySelector('.pn');
