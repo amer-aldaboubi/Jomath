@@ -418,7 +418,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261227a">
+<link rel="stylesheet" href="look.css?v=20261228a">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -827,7 +827,7 @@ let penJs = null;
 async function openPen(b) {
   const id = b.dataset.pen, [key, i] = id.split(':'), f = findLesson(key), q = f.L.q[i], k = key + '|' + q.im;
   try {
-    await (penJs = penJs || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pen.js?v=1'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+    await (penJs = penJs || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pen.js?v=2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
     await JMPEN.open({ id: k, img: await loadImg(q.im), file: key + '_' + q.q, title: `${f.L.t} · ${BK[q.b]} ص ${q.p} · س ${q.q}`, colour: getComputedStyle($('#app')).getPropertyValue('--gc') || '#16265a',
       sol: b.dataset.nosol || !canSol() ? null : async () => { const e = document.createElement('div'); e.className = 'sol hw'; const s = await loadSol(key); e.innerHTML = s && s[i] ? solHTML(s[i]) : 'الحل غير متوفر بعد.'; tex(e); return e; },
       done: n => { const l = penIds().filter(x => x !== k); if (n) l.push(k); store.set('jm_pen', JSON.stringify(l.slice(-3000))); const t = document.querySelector(`[data-pen="${id}"] span`); if (t) t.textContent = n ? 'كتابتي' : 'اكتب بالقلم'; } });
@@ -1173,7 +1173,7 @@ window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r
 </script>
 <script src="remember.js?v=1"></script>
 <script src="review.js?v=1"></script>
-<script src="pages.js?v=20261227b"></script>
+<script src="pages.js?v=20261228a"></script>
 
 </body>
 </html>

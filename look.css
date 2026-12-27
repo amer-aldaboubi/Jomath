@@ -82,6 +82,13 @@ body.locked [data-find]{display:none}
 .idx b{font:600 17px/1.4 var(--f-display)}
 .idx i{flex:1;min-width:20px;border-bottom:2px dotted var(--muted);opacity:.6}
 .idx span{font-size:15px;color:var(--muted);white-space:nowrap}
+.first .say{text-wrap:balance}
+.first .say.ask{color:var(--ink);font-weight:700}
+.with ul{list-style:none;margin:6px 0 0;padding:0}
+.with li{display:flex;flex-wrap:wrap;gap:0 12px;padding:10px 0}
+.with li+li{border-top:1px solid var(--line)}
+.with b{flex:0 0 112px;font:600 17px/1.6 var(--f-display)}
+.with span{flex:1 1 170px;font-size:16px;line-height:1.7;color:var(--muted)}
 .first .all{flex:1 1 100%;min-width:0}
 .first .all .idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:0 48px}
 /* the book of one class */

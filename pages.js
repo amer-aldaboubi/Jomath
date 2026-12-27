@@ -52,17 +52,23 @@ function appBar() {
 document.addEventListener('appmode', () => { if ($('.appbar') && APPMODE.done) $('.appbar').remove(); });
 
 /* ---------- first page: which class ---------- */
-function viewGrades() {
+// a new student has no class yet, so links that need one bring him back to the covers
+const ASK = 'اختر صفك أولًا، ثم نفتح لك دروسه وأسئلته.';
+const askGrade = () => { const p = $('#sayg'); p.textContent = ASK; p.classList.add('ask'); scrollTo(0, 0); $('.covers a').focus({ preventScroll: true }); };
+function viewGrades(ask) {
+  ask = ask === true;
   quiet(); setNav('home'); setGC(null);
   const all = S.data.grades.flatMap(lessonsOf), nq = all.reduce((a, x) => a + x.L.q.length, 0);
   const cov = S.data.grades.map(G => `<a class="cov${G.id === '11' ? ' long' : ''}" href="#g-${G.id}" style="--c:${HEX[G.id]}" aria-label="${GSHORT[G.id]}"><span class="net"></span><span class="lb"><b>${G.id.replace('B', '')}</b></span><span class="nm">${COVER[G.id]}</span></a>`).join('')
     + `<a class="cov" href="#sheets" style="--c:#33415f" aria-label="للمعلم: أوراق العمل"><span class="net"></span><span class="lb">${ico('sheet')}</span><span class="nm">للمعلم</span></a>`;
   const row = (h, a, b) => `<li><a href="#${h}"><b>${a}</b><i></i><span>${b}</span></a></li>`;
-  app.innerHTML = `<div class="wrapx first"><section class="pick"><div><h1 class="t0">في أي صف أنت؟</h1><p class="say">اختر دفترك. في المرة القادمة يفتح الموقع عليه مباشرة.</p></div><div class="covers">${cov}</div><p class="soon">الصفوف من الأول إلى السادس: قريبًا.</p></section>
+  app.innerHTML = `<div class="wrapx first"><section class="pick"><div><h1 class="t0">في أي صف أنت؟</h1><p class="say" id="sayg" role="status">${ask ? ASK : `${count(all.length, L_)} و${count(nq, Q_)} من كتب المنهاج الأردني. اختر دفترك لتبدأ.`}</p></div><div class="covers">${cov}</div><p class="soon">الصفوف من الأول إلى السادس: قريبًا.</p></section>
     <div class="side1"><section class="sq" style="display:flex;flex-direction:column;gap:12px"><div><h2 class="t1">هكذا نشرح</h2><p class="say" style="font-size:15px">الصف السابع، العدد النسبي</p></div><p class="t2">${rich('اكتب $0.45$ على صورة كسر.')}</p>
       <ol class="steps">${[['منزلتان بعد الفاصلة، فالمقام 100.', '0.45=\\frac{45}{100}'], ['اقسم البسط والمقام على 5.', '\\frac{45}{100}=\\frac{9}{20}']].map(([r, m], i) => `<li><i>${i + 1}</i><div><p>${r}</p><div class="mth hw" data-t="${m}"></div></div></li>`).join('')}</ol>
-      <div class="rowx" style="border-top:1.5px dashed var(--muted);padding-top:12px;margin:0"><p class="t2">${rich('جرّب أنت: $0.6$')}</p><button type="button" class="big hwb" id="try1">أظهر الجواب</button><div class="hw" id="try2" hidden style="font-size:1.4em" data-t="0.6=\\frac{6}{10}=\\frac{3}{5}"></div></div></section></div>
+      <div class="rowx" style="border-top:1.5px dashed var(--muted);padding-top:12px;margin:0"><p class="t2">${rich('جرّب أنت: $0.6$')}</p><button type="button" class="big hwb" id="try1">أظهر الجواب</button><div class="hw" id="try2" hidden style="font-size:1.4em" data-t="0.6=\\frac{6}{10}=\\frac{3}{5}"></div></div></section>
+      <section class="with"><h2 class="t1">وأنت تحل</h2><ul>${[['القلم', 'اكتب حلك بيدك على الشاشة'], ['لوحة الرموز', 'اكتب الكسر والجذر بسهولة'], ['الآلة الحاسبة', 'تعطيك الجواب كسرًا أو جذرًا']].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section></div>
     <section class="all"><h2 class="t1">ماذا في الموقع؟</h2><ul class="idx">${row('g-' + S.grade, 'الشرح والأمثلة', count(all.length, L_))}${row('g-' + S.grade, 'أسئلة الكتاب', count(nq, Q_))}<li><a href="play/"><b>ألعاب الدروس</b><i></i><span>${all.length} لعبة</span></a></li>${row('daily', 'تدريب اليوم', '5 أسئلة كل يوم')}${row('dict', 'القاموس', 'عربي وإنجليزي')}${row('sheets', 'أوراق عمل للطباعة', 'لكل درس')}${row('min', 'الأسئلة الوزارية للتوجيهي', '2023 إلى 2026')}<li class="getapp"><a href="install.html"><b>التطبيق على موبايلك</b><i></i><span>ثبّته في دقيقة</span></a></li></ul></section></div>`;
+  if (!store.get('jm_grade')) app.querySelectorAll('.idx a[href^="#g-"]').forEach(a => a.onclick = e => { e.preventDefault(); askGrade(); });
   appBar(); tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
 }
 
@@ -415,7 +421,7 @@ document.addEventListener('click', e => {
   if ((b = c('[data-w]'))) { e.preventDefault(); const d = $('#findDlg'); if (d.open) d.close(); openWord(+b.dataset.w, b.dataset.g); return; }
   const dl = c('dialog#wordDlg,dialog#findDlg'); if (dl && (e.target === dl || c('[data-close]') || c('a[href^="#"]'))) dl.close();
 });
-JM.routes.push([/^home$/, JM.home], [/^grades$/, viewGrades], [/^g-(.+)$/, viewGrade], [/^(?:notes|questions)$/, () => viewGrade(S.grade)], [/^(?:notes|questions)-(.+)$/, viewGrade], [/^daily$/, viewDaily], [/^dict$/, () => viewDict(S.grade)], [/^dict-(.+)$/, viewDict],
+JM.routes.push([/^home$/, JM.home], [/^grades$/, viewGrades], [/^g-(.+)$/, viewGrade], [/^(?:notes|questions)$/, () => viewGrade(S.grade)], [/^(?:notes|questions)-(.+)$/, viewGrade], [/^daily$/, () => { if (store.get('jm_grade')) return viewDaily(); viewGrades(true); $('#sayg').classList.add('ask'); }], [/^dict$/, () => viewDict(S.grade)], [/^dict-(.+)$/, viewDict],
   [/^ready-(.+)$/, viewReady], [/^rules-(.+)$/, viewRules], [/^cards-(.+)$/, viewCards], [/^sheets$/, viewSheets], [/^(w|wu|wq)-(.+)$/, viewSheet]);
 if (window.JM_PREVIEW) { // the private preview: no pictures of the book, no printing, no counters
   const d = $('#demo'); d.hidden = false; d.firstElementChild.textContent = 'نسخة للتجربة. الطباعة وصور أسئلة الكتاب تعمل على الموقع نفسه فقط.';

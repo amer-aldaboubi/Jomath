@@ -2,6 +2,7 @@
    All places are in page units: the page is 1000 units wide, so the writing fits any screen. When a pen is used, fingers and the palm only move the page.
    The writing stays on this device (IndexedDB "jomath-pen"). */
 import { getStroke } from 'perfect-freehand';
+import { fitPad } from './fitpad.js';
 const W = 1000, SPACE = 900, MORE = 700, STEP = 44, NS = 'http://www.w3.org/2000/svg', N = (v) => Math.round(v * 10) / 10;
 const INKS = [['#1D3FA0', 'أزرق'], ['#111827', 'أسود'], ['#1C7C46', 'أخضر'], ['#C81E2B', 'أحمر']], SIZES = [4, 8];
 let db = null;
@@ -16,6 +17,7 @@ function touches(k, x, y, r) {
 }
 const ic = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const CSS = `
+.pp,.pp *{touch-action:pan-x pan-y}
 .pp{position:fixed;inset:0;z-index:950;background:#DFE5EF;display:flex;flex-direction:column;color:#16235A;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:inherit}
 .pp header{background:#fff;border-bottom:1px solid #C9D3E8;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .ppl{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 220px}.ppl b{font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -25,7 +27,7 @@ const CSS = `
 .ppb:disabled{opacity:.35}.ppb[aria-pressed=true]{background:#E3EAF8;border-color:#7F93BF}.ppc i{width:24px;height:24px;border-radius:50%}.ppc[aria-pressed=true]{border-color:#16235A}.ppw{width:22px;border-radius:9px;background:#16235A}
 .ppn{margin:0;background:#FEF3C7;padding:8px 14px;font-size:14.5px}
 .ppm{flex:1;min-height:0;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.ppm.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.pps{overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}.pppage{max-width:1050px;margin:0 auto}.pppage>svg{display:block;width:100%;height:auto;touch-action:none;border-radius:4px;box-shadow:0 1px 4px rgba(15,30,61,.25)}
+.pps{overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}.pppage{max-width:1050px;margin:0 auto}.pp .pppage>svg,.pp .pppage>svg *{touch-action:none}.pppage>svg{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 1px 4px rgba(15,30,61,.25)}
 .ppmore{display:block;margin:12px auto 24px;min-height:46px;padding:0 22px;border:2px dashed #7F93BF;border-radius:10px;background:#fff;color:#16235A;font-weight:600;font-size:15.5px;font-family:inherit;cursor:pointer}
 .ppms{overflow:auto;background:#fff;color:#111a33;border-inline-start:2px solid #7F93BF;padding:12px}
 @media(max-width:760px) and (orientation:portrait){.ppm.two{grid-template-columns:minmax(0,1fr);grid-template-rows:3fr 2fr}.ppms{border-inline-start:0;border-top:2px solid #7F93BF}}`;
@@ -40,11 +42,11 @@ window.JMPEN = {
     let undo = [], redo = [], tool = 'pen', c = 0, w = 0, finger = true, act = null, sure = false; const touch = new Map(), qh = (pic.naturalHeight / pic.naturalWidth) * W;
     const el = document.createElement('div'); el.className = 'pp'; el.style.setProperty('--c', o.colour || '#16265a'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'اكتب حلك: ' + o.title);
     const b = (id, text, icon, label) => `<button type="button" class="ppb" data-b="${id}"${label ? ` aria-label="${label}" title="${label}"` : ''}>${icon || ''}${text ? `<span>${text}</span>` : ''}</button>`;
-    el.innerHTML = `<header><div class="ppl"><button type="button" class="ppdone">تم</button><b></b></div><div class="ppt" role="toolbar" aria-label="أدوات القلم">${INKS.map(([v, n], i) => `<button type="button" class="ppc" data-c="${i}" aria-label="قلم ${n}"><i style="background:${v}"></i></button>`).join('')}${b('w', '', '<i class="ppw"></i>', 'سماكة القلم')}${b('rub', 'ممحاة', ic('M4 15.5 13 6.5a2 2 0 0 1 2.8 0l3.7 3.7a2 2 0 0 1 0 2.8L13 19.5H8zM9.5 10l6 6M8 19.5h12'))}${b('undo', '', ic('m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3'), 'تراجع')}${b('redo', '', ic('M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3'), 'إعادة')}${b('clear', 'امسح الكل')}${b('finger', '')}${b('grid', 'مربعات')}${b('save', 'احفظ صورة')}${o.sol ? b('sol', 'الحل') : ''}</div></header><p class="ppn" hidden></p><div class="ppm"><div class="pps"><div class="pppage"></div></div></div>`;
+    el.innerHTML = `<header><div class="ppl"><button type="button" class="ppdone">رجوع</button><b></b></div><div class="ppt" role="toolbar" aria-label="أدوات القلم">${INKS.map(([v, n], i) => `<button type="button" class="ppc" data-c="${i}" aria-label="قلم ${n}"><i style="background:${v}"></i></button>`).join('')}${b('w', '', '<i class="ppw"></i>', 'سماكة القلم')}${b('rub', 'ممحاة', ic('M4 15.5 13 6.5a2 2 0 0 1 2.8 0l3.7 3.7a2 2 0 0 1 0 2.8L13 19.5H8zM9.5 10l6 6M8 19.5h12'))}${b('undo', '', ic('m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3'), 'تراجع')}${b('redo', '', ic('M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3'), 'إعادة')}${b('clear', 'امسح الكل')}${b('finger', '')}${b('grid', 'مربعات')}${b('save', 'احفظ صورة')}${o.sol ? b('sol', 'الحل') : ''}</div></header><p class="ppn" hidden></p><div class="ppm"><div class="pps"><div class="pppage"></div></div></div>`;
     el.querySelector('.ppl b').textContent = o.title; const q = (s) => el.querySelector(s), page = q('.pppage'), scroll = q('.pps');
     const svg = document.createElementNS(NS, 'svg'), G = document.createElementNS(NS, 'g'), live = document.createElementNS(NS, 'path'), back = document.createElementNS(NS, 'g'); svg.append(back, G, live); page.append(svg);
     const more = document.createElement('button'); more.type = 'button'; more.className = 'ppmore'; more.textContent = 'مساحة أكبر'; page.append(more);
-    const H = () => qh + SPACE + ink.x;
+    const H = () => Math.max(qh + SPACE, page.clientWidth ? ((scroll.clientHeight - 100) / page.clientWidth) * W : 0) + ink.x; // on a phone the paper fills the screen
     const paper = () => { const h = H(); svg.setAttribute('viewBox', `0 0 ${W} ${h}`); back.innerHTML = `<defs><pattern id="ppr" width="${STEP}" height="${STEP}" patternUnits="userSpaceOnUse" y="${qh}"><path d="${ink.g ? `M0 ${STEP}H${STEP}M${STEP} 0V${STEP}` : `M0 ${STEP}H${STEP}`}" stroke="#C5D2EA" stroke-width="1.5" fill="none"/></pattern></defs><rect width="${W}" height="${h}" fill="#fff"/><image href="${o.img}" width="${W}" height="${qh}"/><rect y="${qh}" width="${W}" height="${h - qh}" fill="url(#ppr)"/><path d="M0 ${qh}H${W}" stroke="#7F93BF" stroke-width="2"/>`; };
     const strokes = () => { G.replaceChildren(...ink.s.map((k) => { if (!k.e) { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', path(k)); e.setAttribute('fill', INKS[k.c][0]); Object.defineProperty(k, 'e', { value: e, enumerable: false }); } return k.e; })); };
     const bar = () => { el.querySelectorAll('[data-c]').forEach((x) => x.setAttribute('aria-pressed', String(tool === 'pen' && +x.dataset.c === c))); const P = { rub: tool === 'rub', finger, grid: !!ink.g }; Object.keys(P).forEach((k) => q(`[data-b=${k}]`).setAttribute('aria-pressed', String(P[k]))); q('.ppw').style.height = (w ? 8 : 3) + 'px'; q('[data-b=undo]').disabled = !undo.length; q('[data-b=redo]').disabled = !redo.length; q('[data-b=clear]').disabled = !ink.s.length; q('[data-b=clear] span').textContent = sure ? 'اضغط مرة ثانية' : 'امسح الكل'; q('[data-b=finger]').innerHTML = `<span>${finger ? 'الإصبع يكتب' : 'الإصبع يحرّك'}</span>`; svg.style.cursor = tool === 'rub' ? 'cell' : 'crosshair'; };
@@ -77,7 +79,8 @@ window.JMPEN = {
       const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };
     const over = document.body.style.overflow, key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    const close = () => { document.body.style.overflow = over; document.removeEventListener('keydown', key, true); window.removeEventListener('hashchange', close); el.remove(); if (o.done) o.done(ink.s.length); };
+    let off = null, gone = false;
+    const close = () => { if (gone) return; gone = true; if (off) off(); document.body.style.overflow = over; document.removeEventListener('keydown', key, true); window.removeEventListener('hashchange', close); el.remove(); if (o.done) o.done(ink.s.length); };
     el.addEventListener('click', async (e) => {
       const t = e.target.closest('button'); if (!t) return; if (t.dataset.c) { tool = 'pen'; c = +t.dataset.c; bar(); return; }
       if (t === more) { ink.x += MORE; paper(); save(); return; } if (t.className === 'ppdone') { close(); return; }
@@ -91,6 +94,7 @@ window.JMPEN = {
       }
       bar();
     });
-    document.body.append(el); document.body.style.overflow = 'hidden'; document.addEventListener('keydown', key, true); window.addEventListener('hashchange', close); paper(); strokes(); bar();
+    document.body.append(el); document.body.style.overflow = 'hidden'; document.addEventListener('keydown', key, true); window.addEventListener('hashchange', close); paper(); strokes(); bar(); off = fitPad(el, close);
+    if (navigator.maxTouchPoints > 1 && !localStorage.getItem('jm_pen2')) { const n = q('.ppn'); n.hidden = false; n.textContent = 'إصبع واحد يكتب، وإصبعان يحرّكان الصفحة. كتابتك محفوظة عندما ترجع.'; try { localStorage.setItem('jm_pen2', '1'); } catch (e) { /* ignore */ } setTimeout(() => { n.hidden = true; }, 7000); }
   },
 };
