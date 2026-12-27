@@ -843,10 +843,10 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 /* A+ calculator, the part on the screen. It works the way a school scientific calculator works: fractions, roots and powers are typed
    and answered as they are written, S⇔D changes the answer, SHIFT gives the gold functions, MODE opens equations, statistics and the rest.
-   Arabic pages (<html lang="ar">) get Arabic menus. */
+   The menus are in English on JOMATH too, as on a real calculator. */
 (function () {
   if (typeof document === 'undefined') return;
-  const C = window.APCalc, AR = document.documentElement.lang === 'ar', L = (en, ar) => (AR ? ar : en);
+  const C = window.APCalc, AR = false, L = (en, ar) => (AR ? ar : en);
   const css = `
 #apc-fab{position:fixed;right:16px;bottom:16px;z-index:99990;width:58px;height:58px;border-radius:18px;border:0;cursor:pointer;background:#1D56B0;color:#fff;font:800 15px/1 system-ui,sans-serif;box-shadow:0 5px 16px rgba(15,30,61,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #apc-fab small{font-size:9px;font-weight:700;letter-spacing:.5px;color:#FFD65C}
@@ -1036,7 +1036,7 @@
       for (let i = 0; i < n; i++) { const x = +(a + i * s).toPrecision(12); let y; try { y = nice(C.calc(v.f, Object.assign({}, o, { mem: Object.assign({}, mem, { x }) }))); } catch (e) { if (!/Math/.test(e.message)) throw e; y = 'ERROR'; } h += `<tr><td>${neg(nice(x))}</td><td>${neg(y)}</td></tr>`; }
       return { html: `<table><tr><th><i>x</i></th><th>f(<i>x</i>)</th></tr>${h}</table>` }; } },
   };
-  W.factor = { n: 'FACTOR', t: 'تحليل عبارة في x', wide: 1, f: [['e', 'العبارة', 'x^2-5x+6']], run: (v) => { if (!v.e) throw new Error('No data'); const f = C.factorise(v.e); return [f.text]; } };
+  W.factor = { n: 'FACTOR', t: 'Factorise', wide: 1, f: [['e', 'Expression in x', 'x^2-5x+6']], run: (v) => { if (!v.e) throw new Error('No data'); const f = C.factorise(v.e); return [f.text]; } };
   const ratio = (v) => { const f = C.frac(v, 1000); return f ? C.fracStr(f) : nice(v); };
   ['>', '<', '≥', '≤'].forEach((s, i) => { W['ineq' + i] = { n: 'INEQ', t: 'ax² + bx + c ' + s + ' 0', f: W.quad.f, run: (v) => C.inequality(num(v.a), num(v.b), num(v.c), s).lines }; });
   function ask() {
@@ -1062,7 +1062,7 @@
     [L('Inequality', 'متباينة'), sub(L('Quadratic inequality', 'متباينة تربيعية'), ['>', '<', '≥', '≤'].map((s, i) => ['ax² + bx + c ' + s + ' 0', 'ineq' + i]))],
     [L('Statistics', 'إحصاء'), sub(L('Statistics', 'إحصاء'), [[L('One list: mean, σ, quartiles', 'قائمة واحدة: الوسط، σ، الربيعيات'), 'stat'], [L('Two lists: regression, r', 'قائمتان: الانحدار، r'), 'reg']])],
     [L('Distributions', 'توزيعات'), sub(L('Distributions', 'توزيعات'), [[L('Normal: area', 'الطبيعي: المساحة'), 'ncd'], [L('Normal: find x', 'الطبيعي: جد x'), 'inv'], [L('Binomial', 'ذو الحدين'), 'bin']])],
-    [L('Table of f(x)', 'جدول f(x)'), () => start('table')], ...(AR ? [['تحليل عبارة', () => start('factor')]] : []), [L('Complex numbers', 'أعداد مركبة'), () => start('cmplx')]]);
+    [L('Table of f(x)', 'جدول f(x)'), () => start('table')], ['Factorise', () => start('factor')], [L('Complex numbers', 'أعداد مركبة'), () => start('cmplx')]]);
   const setup = () => openMenu(L('Settings', 'الإعدادات'), [[L('Angles in degrees', 'الزوايا بالدرجات'), () => { deg = true; done(); }], [L('Angles in radians', 'الزوايا بالراديان'), () => { deg = false; done(); }], [L('Answers as fractions and roots', 'الأجوبة كسور وجذور'), () => { exactOn = true; done(); }], [L('Answers as decimals', 'الأجوبة عشرية'), () => { exactOn = false; done(); }]]);
   const done = () => { back(); chips(); };
   const fnMenu = () => openMenu(L('More functions', 'اقترانات أخرى'), (cur === 'cmplx' ? [['Arg', 'arg('], ['Conj', 'conj('], ['Re', 're('], ['Im', 'im(']] : [['sinh', 'sinh('], ['cosh', 'cosh('], ['tanh', 'tanh('], [L('GCD (HCF)', 'GCD العامل المشترك الأكبر'), 'gcd('], [L('LCM', 'LCM المضاعف المشترك الأصغر'), 'lcm('], ['Σ', 'T:sum'], [L('Random number', 'عدد عشوائي'), 'Ran']]).map(([l, v]) => [l, () => { back(); if (v[1] === ':') tmpl(v.slice(2)); else insert(v); }]));
