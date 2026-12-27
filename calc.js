@@ -852,7 +852,7 @@
 #apc-fab small{font-size:9px;font-weight:700;letter-spacing:.5px;color:#FFD65C}
 #apc{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;z-index:99991;width:min(96vw,372px);background:#F4F6FB;border-radius:20px;border:1px solid #B9C5DE;box-shadow:0 16px 44px rgba(15,30,61,.35);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#16235A;display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;direction:ltr}
 #apc.open{display:block;animation:apcin .16s ease-out}@keyframes apcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#apc.in{position:static;width:100%;max-height:none;border:0;border-radius:0 0 16px 16px;box-shadow:none;animation:none}#apc.in .hd{display:none}#apc.in .scr{margin-top:12px}
+#apc.in{position:static;width:100%;max-height:none;border:0;border-radius:0 0 16px 16px;box-shadow:none;animation:none}#apc.in .hd{display:none}#apc button{min-height:0}#apc.in .foot{border:0;margin:0}.tcalc{padding:0!important}#apc.in .scr{margin-top:12px}
 #apc .hd{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 16px;cursor:move;touch-action:none;font-weight:800;font-size:15px}
 #apc .xbtn{width:44px;height:40px;border:0;background:none;color:#16235A;font-size:17px;cursor:pointer}
 #apc .scr{margin:0 12px 10px;background:#fff;border:2px solid #16235A;border-radius:12px;padding:6px 12px 8px;height:150px;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -864,7 +864,7 @@
 #apc .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15}#apc .fr .n{border-bottom:1.500px solid currentColor;padding:0 4px 1px;min-width:10px}#apc .fr .d{padding:1px 4px 0;min-width:10px}
 #apc .sp{font-size:.68em;vertical-align:.55em;line-height:0}#apc .sb{font-size:.68em;vertical-align:-.35em;line-height:0}#apc .rad{border-top:1.500px solid currentColor;padding:0 2px;margin-left:-1px}
 #apc .lim{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.15;margin:0 2px;text-align:left}#apc .lim.c{text-align:center;align-items:center}#apc .big1{font-size:1.45em;line-height:1;vertical-align:middle}
-#apc .scr.res .ed{height:0;min-height:0;padding:0;overflow:hidden}#apc .scr.res .hist{font-size:19px;padding-top:4px}#apc .scr.menu .chips{display:none}#apc .scr.menu .out{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 6px}#apc .scr.menu .out.one{grid-template-columns:1fr}
+#apc .scr.res .ed{height:0;min-height:0;padding:0;overflow:hidden}#apc .scr.res .hist{font-size:19px;padding-top:4px}#apc .scr.mn .chips{display:none}#apc .scr.mn .out{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 6px}#apc .scr.mn .out.one{grid-template-columns:1fr}
 #apc .bx{display:inline-block;width:.6em;height:.85em;border:1.500px dashed #7F93BF;vertical-align:middle;margin:0 1px}
 #apc .out{margin-top:auto;text-align:right;font:600 28px/1.2 Cambria,"STIX Two Math","Times New Roman",serif;overflow:auto;min-height:0;scrollbar-width:thin}#apc .out .fr{font-size:.82em}
 #apc .out.list{margin-top:4px;text-align:left;font-size:18px;line-height:1.5;flex:1}#apc .out.err{color:#B3121F;font:700 17px/1.3 system-ui}
@@ -1009,7 +1009,7 @@
     return rootHTML(neg(C.fmt(v)));
   }
   box = $('.scr');
-  const look = () => { box.classList.toggle('menu', scr === 'menu'); box.classList.toggle('res', scr === 'input' && buf === '' && calcLike() && !!out.innerHTML && !!histEl.innerHTML); };
+  const look = () => { box.classList.toggle('mn', scr === 'menu'); box.classList.toggle('res', scr === 'input' && buf === '' && calcLike() && !!out.innerHTML && !!histEl.innerHTML); };
   const putOut = (h, cls) => { out.className = 'out ' + (cls || ''); out.innerHTML = h; out.scrollTop = 0; look(); };
   const AL = [['No unique solution (parallel or identical lines)', 'لا يوجد حل وحيد'], ['No unique solution', 'لا يوجد حل وحيد'], ['No real solutions', 'لا حلول حقيقية'], ['No solution', 'لا يوجد حل'], ['All values of x satisfy this', 'كل قيم x تحقق المعادلة'], ['All values of x', 'كل قيم x'], ['All x except', 'كل x ما عدا'], ['  or  ', '  أو  '], ['(repeated)', '(مكرر)'], ['a must not be 0', 'يجب ألا يكون a صفرًا'], ['is a prime number', 'عدد أولي'], ['Enter the same number of x and y values', 'اكتب العدد نفسه من قيم x وقيم y'], ['Area must be between 0 and 1', 'المساحة بين 0 و1'], ['Check n, p and x', 'راجع n وp وx'], ['No data', 'اكتب البيانات أولًا'], ['Enter a whole number from 2 to 10^12', 'اكتب عددًا صحيحًا من 2 فأكثر']];
   const tr = (t) => (AR ? AL.reduce((s, [a, b]) => s.replace(a, b), String(t)) : String(t));
@@ -1062,7 +1062,7 @@
     [L('Inequality', 'متباينة'), sub(L('Quadratic inequality', 'متباينة تربيعية'), ['>', '<', '≥', '≤'].map((s, i) => ['ax² + bx + c ' + s + ' 0', 'ineq' + i]))],
     [L('Statistics', 'إحصاء'), sub(L('Statistics', 'إحصاء'), [[L('One list: mean, σ, quartiles', 'قائمة واحدة: الوسط، σ، الربيعيات'), 'stat'], [L('Two lists: regression, r', 'قائمتان: الانحدار، r'), 'reg']])],
     [L('Distributions', 'توزيعات'), sub(L('Distributions', 'توزيعات'), [[L('Normal: area', 'الطبيعي: المساحة'), 'ncd'], [L('Normal: find x', 'الطبيعي: جد x'), 'inv'], [L('Binomial', 'ذو الحدين'), 'bin']])],
-    [L('Table of f(x)', 'جدول f(x)'), () => start('table')], ['Factorise', () => start('factor')], [L('Complex numbers', 'أعداد مركبة'), () => start('cmplx')]]);
+    [L('Table of f(x)', 'جدول f(x)'), () => start('table')], ['Factorise', () => start('factor')], [L('Complex', 'أعداد مركبة'), () => start('cmplx')]]);
   const setup = () => openMenu(L('Settings', 'الإعدادات'), [[L('Angles in degrees', 'الزوايا بالدرجات'), () => { deg = true; done(); }], [L('Angles in radians', 'الزوايا بالراديان'), () => { deg = false; done(); }], [L('Answers as fractions and roots', 'الأجوبة كسور وجذور'), () => { exactOn = true; done(); }], [L('Answers as decimals', 'الأجوبة عشرية'), () => { exactOn = false; done(); }]]);
   const done = () => { back(); chips(); };
   const fnMenu = () => openMenu(L('More functions', 'اقترانات أخرى'), (cur === 'cmplx' ? [['Arg', 'arg('], ['Conj', 'conj('], ['Re', 're('], ['Im', 'im(']] : [['sinh', 'sinh('], ['cosh', 'cosh('], ['tanh', 'tanh('], [L('GCD (HCF)', 'GCD العامل المشترك الأكبر'), 'gcd('], [L('LCM', 'LCM المضاعف المشترك الأصغر'), 'lcm('], ['Σ', 'T:sum'], [L('Random number', 'عدد عشوائي'), 'Ran']]).map(([l, v]) => [l, () => { back(); if (v[1] === ':') tmpl(v.slice(2)); else insert(v); }]));
