@@ -28,7 +28,7 @@
   --navy:#0e1a3c; --navy-2:#16265a; --on-navy:#ffffff; --on-navy-2:#b9c4e6;
   --brand:#2457d6; --brand-2:#2457d6; --red:#e0193a; --gold:#e8a317;
   --g7:#0e9aa7; --g8:#f2711c; --g9:#7b3fe4; --g10:#16a05d; --g11:#1f7ae0; --g12:#d9283f; --g12B:#c88a06;
-  --easy:#15965a; --easy-bg:#e3f6ec; --med:#b07d00; --med-bg:#fdf3d7; --hard:#d33a2c; --hard-bg:#fde9e7; --chal:#2457d6; --chal-bg:#e7eefd;
+  --easy:#0e7443; --easy-bg:#e3f6ec; --med:#855d00; --med-bg:#fdf3d7; --hard:#b82c1f; --hard-bg:#fde9e7; --chal:#2457d6; --chal-bg:#e7eefd;
   --warn-bg:#fff6e6; --warn-line:#efc98a; --warn-ink:#8a4b00;
   --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
   --f-body:"IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
@@ -418,7 +418,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261228a">
+<link rel="stylesheet" href="look.css?v=20261228b">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -816,7 +816,7 @@ function qCard(f, q, i, num, opts = {}) {
     <div class="qb">${q.tl && window.JMT ? `<div class="qneed"><span>تحتاج للحل:</span>${JMT.chips(q.tl)}</div>` : ''}${canQ() ? `<div class="qimg" data-im="${q.im}" data-page="${esc(`افتح ${BK[q.b]}، صفحة ${q.p}، السؤال ${q.q}.`)}"><div class="qph">لحظة…</div></div>` : `<div class="qph">افتح ${BK[q.b]} صفحة ${q.p}، السؤال ${esc(q.q)}.</div>`}
       ${S.ansOpen.has(id) ? `<div class="ansbox" data-ansbox="${id}" data-mkk="${f.key}|${q.im}"${opts.noReveal ? ' data-norev="1"' : ''}><div class="qph">جارٍ التحميل…</div></div>` : ''}
       ${opened ? `<div class="sol hw" data-solbox="${id}">جارٍ تحميل الحل…</div>` : ''}</div>
-    <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${canQ() ? `<button type="button" class="btn" data-pen="${id}"${opts.noReveal ? ' data-nosol="1"' : ''}>${PENI}<span>${ink ? 'كتابتي' : 'اكتب بالقلم'}</span></button>` : ''}${solBtn}<button type="button" class="lnk" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
+    <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${canQ() ? `<button type="button" class="btn" data-pen="${id}"${opts.noReveal ? ' data-nosol="1"' : ''}>${PENI}<span>${ink ? 'كتابتي' : 'اكتب بالقلم'}</span></button>` : ''}${solBtn}<button type="button" class="lnk rep" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="1" aria-pressed="${p === 1}">صحيح</button>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="0.5" aria-pressed="${p === .5}">جزئيًا</button>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="0" aria-pressed="${p === 0}">خطأ</button><p class="rvn" data-rvn="${f.key}|${q.im}" role="status"></p></div></article>`;
@@ -834,7 +834,7 @@ async function openPen(b) {
   } catch (e) { penJs = null; toast('<span>لم تفتح صفحة الكتابة. تأكد من الإنترنت وحاول مرة ثانية.</span>'); console.warn(e); }
 }
 function hydrateQs(root) {
-  root.querySelectorAll('.qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); JM.pic(el, src, 'السؤال من الكتاب'); });
+  root.querySelectorAll('.qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); JM.pic(el, src, 'السؤال من الكتاب'); if (src && matchMedia('(max-width:640px)').matches) JM.bigger(el); });
   root.querySelectorAll('[data-solbox]').forEach(async el => {
     const [key, i] = el.dataset.solbox.split(':');
     try { const s = await loadSol(key); el.innerHTML = s && s[i] ? solHTML(s[i]) : 'الحل غير متوفر بعد.'; tex(el); } catch (e) { el.textContent = 'تعذّر تحميل الحل.'; }
@@ -1173,7 +1173,7 @@ window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r
 </script>
 <script src="remember.js?v=1"></script>
 <script src="review.js?v=1"></script>
-<script src="pages.js?v=20261228a"></script>
+<script src="pages.js?v=20261228b"></script>
 
 </body>
 </html>

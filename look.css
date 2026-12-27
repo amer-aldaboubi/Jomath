@@ -357,3 +357,15 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
 .gapl{height:28px;border-bottom:2px dotted var(--rule)}
 .moreg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px;margin-top:12px}.moreg a{display:block;border:1.5px solid var(--rule);border-radius:10px;padding:12px 16px;background:var(--sheet);color:var(--ink);text-decoration:none}.moreg a:hover{border-color:var(--gt)}.moreg b{display:block;font:600 17px/1.6 var(--f-display)}.moreg span{font-size:15px;color:var(--muted)}
 .go3{display:flex;gap:6px;padding:0 0 10px}.un .go3 a{flex:0 1 110px;min-height:44px;display:grid;place-items:center;border:1.5px solid var(--gt);border-radius:8px;color:var(--gt);background:transparent;font:600 15px/1 var(--f-display);text-decoration:none;padding:0 8px}.un .go3 a:first-child{background:var(--gt);color:var(--paper)}
+/* question cards on touch screens: actions, then his own mark; the calculator button never sits on the marks */
+.lv,.tchip{min-height:44px}
+@media (max-width:1020px){.toc a{min-height:44px;display:flex;align-items:center}}
+.lnk.rep{min-height:44px;font-size:13.5px}
+@media (max-width:1020px){.q .qf .spacer{display:none}.q .qf .lbl{order:2;flex:0 0 auto;margin-inline-start:0}.q .qf .mk{order:2;min-height:44px}.q .qf .rep{order:3}.q .qf .rvn{order:4}
+  .q .qf::before{content:"";order:1;flex:1 1 100%;height:0}.q .qf>.btn{order:0;min-height:44px}}
+@media (max-width:640px){.filters{gap:6px}.filters .lv{padding:3px 8px;flex:1 1 auto}
+  .qh{padding:10px 12px;gap:4px 10px}.qb{padding:0 0 12px}.qb>:not(.qimg){margin-inline:12px}.qb>.qneed{margin-top:12px}.qf{padding:10px 12px;gap:8px}
+  .qimg{border:0;border-radius:0;padding:4px 2px}.qimg.zoomin img{width:175%;max-width:none}
+  .qs>.q:first-child .qimg::after{content:"اضغط على الصورة لتكبيرها";display:block;font-size:13px;color:#55617f;padding:4px 0 2px}.qs>.q:first-child .qimg.zoomin::after{content:"اضغط مرة ثانية لترجع كما كانت"}
+  .q .qf{column-gap:6px}.q .qf>.btn{flex:1 1 auto;padding-inline:8px}.q .qf .mk{padding-inline:10px}.q .qf .rep{margin-inline-start:auto;padding-inline:0}}
+.apv .katex,.apv .katex-html{direction:ltr;unicode-bidi:isolate;display:inline-block}

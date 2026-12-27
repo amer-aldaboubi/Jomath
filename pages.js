@@ -405,6 +405,8 @@ function fitSheet(sh) {
 }
 
 /* ---------- search, small helpers, routes ---------- */
+// phones: a tap on the picture of the question makes it bigger, a second tap makes it fit again
+JM.bigger = el => { const go = () => { const on = el.classList.toggle('zoomin'); el.setAttribute('aria-pressed', String(on)); }; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-pressed', 'false'); el.setAttribute('aria-label', 'كبّر صورة السؤال'); el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; };
 JM.pic = (el, src, alt) => { const no = () => { el.innerHTML = `<div class="qph">${esc(el.dataset.page || 'افتح الكتاب على هذا السؤال.')}</div>`; }; if (!src) return no(); const i = new Image(); i.alt = alt; i.loading = 'lazy'; i.onerror = no; i.src = src; el.innerHTML = ''; el.append(i); };
 JM.print = () => { if (window.JM_PREVIEW) return toast('<span>الطباعة تعمل على الموقع نفسه، وليس في هذه التجربة.</span>'); window.print(); };
 JM.afterMe = () => { const h = app.querySelector('.chead'); if (h) h.insertAdjacentHTML('afterend', `<div style="display:flex;flex-wrap:wrap;gap:14px 40px;align-items:flex-end;margin-bottom:18px;--gt:${HEX[S.grade]}"><div style="flex:1 1 300px;max-width:440px"><h2 class="t1">هذا الأسبوع</h2>${weekStrip()}</div><a class="big" href="#daily">تدريب اليوم</a></div>`); };
