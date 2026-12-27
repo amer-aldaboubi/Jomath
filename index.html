@@ -418,7 +418,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261228d">
+<link rel="stylesheet" href="look.css?v=20261228e">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -815,23 +815,45 @@ function qCard(f, q, i, num, opts = {}) {
       <span class="qref">${BK[q.b]} · ص ${q.p} · س ${esc(q.q)}${q.pt === 2 ? ' (تابع)' : ''}</span>${opts.lesson ? `<span class="qref">· ${esc(opts.lesson)}</span>` : ''}<span class="qsk">${esc(q.sk)}</span></div>
     <div class="qb">${q.tl && window.JMT ? `<div class="qneed"><span>تحتاج للحل:</span>${JMT.chips(q.tl)}</div>` : ''}${canQ() ? `<div class="qimg" data-im="${q.im}" data-page="${esc(`افتح ${BK[q.b]}، صفحة ${q.p}، السؤال ${q.q}.`)}"><div class="qph">لحظة…</div></div>` : `<div class="qph">افتح ${BK[q.b]} صفحة ${q.p}، السؤال ${esc(q.q)}.</div>`}
       ${S.ansOpen.has(id) ? `<div class="ansbox" data-ansbox="${id}" data-mkk="${f.key}|${q.im}"${opts.noReveal ? ' data-norev="1"' : ''}><div class="qph">جارٍ التحميل…</div></div>` : ''}
-      ${opened ? `<div class="sol hw" data-solbox="${id}">جارٍ تحميل الحل…</div>` : ''}</div>
-    <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${canQ() ? `<button type="button" class="btn" data-pen="${id}"${opts.noReveal ? ' data-nosol="1"' : ''}>${PENI}<span>${ink ? 'كتابتي' : 'اكتب بالقلم'}</span></button>` : ''}${solBtn}<button type="button" class="lnk rep" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
+      ${opened ? `<div class="sol hw" data-solbox="${id}">جارٍ تحميل الحل…</div>` : ''}${(S.nn || {})[id] ? `<div class="nnx" data-nnbox="${id}"></div>` : ''}</div>
+    <div class="qf">${window.JMT && (STATIC || canSol()) ? `<button class="btn pri" data-ans="${id}" aria-expanded="${S.ansOpen.has(id)}">${S.ansOpen.has(id) ? 'إخفاء مربع الإجابة' : 'أجب وتحقّق'}</button>` : ''}${canQ() ? `<button type="button" class="btn" data-pen="${id}"${opts.noReveal ? ' data-nosol="1"' : ''}>${PENI}<span>${ink ? 'كتابتي' : 'اكتب بالقلم'}</span></button>` : ''}${solBtn}${!opts.noReveal && NNL[f.key] ? `<button type="button" class="btn nnb" data-nn="${id}" aria-expanded="${!!(S.nn || {})[id]}">سؤال مشابه</button>` : ''}<button type="button" class="lnk rep" data-fbq="${esc((opts.lesson || f.L.t) + ' · ' + BK[q.b] + ' ص ' + q.p + ' س ' + q.q)}|${q.im}">أبلغ عن خطأ</button><span class="spacer"></span><span class="lbl">كيف كان حلّك؟</span>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="1" aria-pressed="${p === 1}">صحيح</button>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="0.5" aria-pressed="${p === .5}">جزئيًا</button>
       <button class="mk" data-mk="${f.key}|${q.im}" data-v="0" aria-pressed="${p === 0}">خطأ</button><p class="rvn" data-rvn="${f.key}|${q.im}" role="status"></p></div></article>`;
 }
+// lessons that can make a new question on the same skill (newnum.js)
+const NNL = { '8-t1-1-5': 1 };
+let nnJs = null;
+async function fillNN(box) {
+  const id = box.dataset.nnbox, [key, i] = id.split(':'), f = findLesson(key), q = f.L.q[i], st = S.nn[id];
+  try {
+    const m = await (nnJs = nnJs || import('./newnum.js?v=1')); if (!st.make) { const s = await loadSol(key).catch(() => null); st.make = m.maker(key, q.sk, JSON.stringify((s && s[i]) || '')); st.row = [0, 0]; st.x = st.make(); }
+    const x = st.x, r = st.r, say = (v, [m2, why]) => `<li><i>${v + 1}</i><div><p>${rich(why)}</p><div class="mth hw" data-t="\\displaystyle ${esc(m2)}"></div></div></li>`;
+    box.innerHTML = `<div class="nnh"><h3>سؤال مشابه بأرقام جديدة</h3><span>${st.row[1] ? `${st.row[0]} من ${st.row[1]} صحيحة بدون مساعدة` : ''}</span></div><p class="nnq">${rich(x.q)}</p>
+      <div class="nna"><input type="text" dir="ltr" class="ain" inputmode="decimal" autocomplete="off" aria-label="إجابتك" placeholder="إجابتك" value="${esc(st.t || '')}"><button type="button" class="btn pri" data-c>تحقّق</button></div>
+      <div class="afb ${r ? (r.ok ? 'ok' : r.empty ? '' : 'no') : ''}" role="status">${!r ? '' : r.empty ? 'اكتب عددًا أولًا.' : r.ok ? `✓ إجابة صحيحة: ${rich(x.a)}` : `ليس بعد. ${r.why ? rich(r.why) : 'راجع خطواتك ثم حاول مرة ثانية.'}`}</div>
+      ${st.sol ? `<ol class="steps">${x.st.map((s, k) => say(k, s)).join('')}</ol><div class="exa"><b>الجواب:</b> ${rich(x.a)}</div>` : ''}
+      <div class="nnf"><button type="button" class="btn${r && r.ok ? ' pri' : ''}" data-n>سؤال آخر</button>${st.sol ? '' : '<button type="button" class="btn" data-s>أظهر الخطوات</button>'}</div>`;
+    tex(box); const inp = box.querySelector('.ain');
+    const go = () => { st.t = inp.value; const a = m.mark(x, inp.value); if (a && a.ok && !(st.r && st.r.ok)) { st.row[1]++; if (!st.sol) st.row[0]++; } st.r = a || { empty: 1 }; fillNN(box); };
+    inp.oninput = () => { st.t = inp.value; }; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; box.querySelector('[data-c]').onclick = go;
+    box.querySelector('[data-n]').onclick = () => { st.x = st.make(); st.t = ''; st.r = null; st.sol = 0; fillNN(box); }; const sb = box.querySelector('[data-s]'); if (sb) sb.onclick = () => { st.sol = 1; fillNN(box); };
+  } catch (e) { nnJs = null; box.innerHTML = '<div class="qph">لم يفتح السؤال. تأكد من الإنترنت وحاول مرة ثانية.</div>'; console.warn(e); }
+}
 const PENI = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500a2 2 0 0 1 3 0l.500.500a2 2 0 0 1 0 3L8.500 19z"/></svg>'.replace(/500/g, '5');
 const penIds = () => { try { return JSON.parse(store.get('jm_pen') || '[]'); } catch (e) { return []; } };
 let penJs = null;
+const penLib = () => (penJs = penJs || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pen.js?v=3'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+const penDone = (k, el) => n => { const l = penIds().filter(x => x !== k); if (n) l.push(k); store.set('jm_pen', JSON.stringify(l.slice(-3000))); if (el && el.isConnected) el.textContent = n ? 'كتابتي' : 'اكتب بالقلم'; };
+const penFail = e => { penJs = null; toast('<span>لم تفتح صفحة الكتابة. تأكد من الإنترنت وحاول مرة ثانية.</span>'); console.warn(e); };
 async function openPen(b) {
   const id = b.dataset.pen, [key, i] = id.split(':'), f = findLesson(key), q = f.L.q[i], k = key + '|' + q.im;
   try {
-    await (penJs = penJs || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pen.js?v=2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+    await penLib();
     await JMPEN.open({ id: k, img: await loadImg(q.im), file: key + '_' + q.q, title: `${f.L.t} · ${BK[q.b]} ص ${q.p} · س ${q.q}`, colour: getComputedStyle($('#app')).getPropertyValue('--gc') || '#16265a',
       sol: b.dataset.nosol || !canSol() ? null : async () => { const e = document.createElement('div'); e.className = 'sol hw'; const s = await loadSol(key); e.innerHTML = s && s[i] ? solHTML(s[i]) : 'الحل غير متوفر بعد.'; tex(e); return e; },
-      done: n => { const l = penIds().filter(x => x !== k); if (n) l.push(k); store.set('jm_pen', JSON.stringify(l.slice(-3000))); const t = document.querySelector(`[data-pen="${id}"] span`); if (t) t.textContent = n ? 'كتابتي' : 'اكتب بالقلم'; } });
-  } catch (e) { penJs = null; toast('<span>لم تفتح صفحة الكتابة. تأكد من الإنترنت وحاول مرة ثانية.</span>'); console.warn(e); }
+      done: penDone(k, b.querySelector('span')) });
+  } catch (e) { penFail(e); }
 }
 function hydrateQs(root) {
   root.querySelectorAll('.qimg[data-im]').forEach(async el => { const src = await loadImg(el.dataset.im); JM.pic(el, src, 'السؤال من الكتاب'); if (src && matchMedia('(max-width:640px)').matches) JM.bigger(el); });
@@ -844,6 +866,8 @@ function hydrateQs(root) {
   root.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => window.JMT && JMT.openTool(b.dataset.tool));
   root.querySelectorAll('[data-ansbox]').forEach(fillAns);
   root.querySelectorAll('[data-pen]').forEach(b => b.onclick = () => openPen(b));
+  root.querySelectorAll('[data-nnbox]').forEach(fillNN);
+  root.querySelectorAll('[data-nn]').forEach(b => b.onclick = () => { const id = b.dataset.nn; S.nn = S.nn || {}; if (S.nn[id]) delete S.nn[id]; else S.nn[id] = {}; keepScroll(); const x = document.querySelector(`[data-nnbox="${id}"]`); if (x) setTimeout(() => x.scrollIntoView({ block: 'nearest' }), 250); });
   root.querySelectorAll('[data-subq]').forEach(b => b.onclick = openSub);
   root.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
     const [key, im] = b.dataset.mk.split('|'); mark(key, im, +b.dataset.v);
@@ -1068,7 +1092,7 @@ function minCard(q, n, tp, byExam) {
   return `<article class="q ${lc} mq" data-mq="${q.id}"><div class="qh"><span class="qn">${byExam ? '' : `${n}.`} ${q.y}${q.s ? ' تكميلي' : ''}</span><span class="pill">${ln}</span><span class="qref">${esc(q.ref)}</span><span class="qsk">${esc(tp ? tp.n : '')}</span></div>
     <div class="qb"><div class="mqq">${q.q}</div>${q.opt ? `<div class="mopts">${q.opt.map((o, k) => `<button type="button" class="mopt" data-k="${k}"><b dir="ltr">${'abcd'[k]})</b> ${o}</button>`).join('')}</div><div class="afb" role="status"></div>` : ''}
       <div class="sol hw msol" hidden>${q.sol}${q.ans ? `<div class="mans">${q.ans}</div>` : ''}</div></div>
-    <div class="qf"><button type="button" class="btn" data-msol>أظهر الحل</button><span class="spacer"></span>${q.opt ? '' : `<span class="lbl">كيف كان حلّك؟</span>${[[1, 'صحيح'], [.5, 'جزئيًا'], [0, 'خطأ']].map(([x, l]) => `<button class="mk" data-mm="${x}" aria-pressed="${v === x}">${l}</button>`).join('')}`}</div></article>`;
+    <div class="qf"><button type="button" class="btn" data-mpen>${PENI}<span>${penIds().includes('mq|' + q.id) ? 'كتابتي' : 'اكتب بالقلم'}</span></button><button type="button" class="btn" data-msol>أظهر الحل</button><span class="spacer"></span>${q.opt ? '' : `<span class="lbl">كيف كان حلّك؟</span>${[[1, 'صحيح'], [.5, 'جزئيًا'], [0, 'خطأ']].map(([x, l]) => `<button class="mk" data-mm="${x}" aria-pressed="${v === x}">${l}</button>`).join('')}`}</div></article>`;
 }
 function wireMin(root) {
   const D = S.mq, byId = Object.fromEntries(D.q.map(q => [q.id, q]));
@@ -1076,6 +1100,13 @@ function wireMin(root) {
   root.querySelectorAll('.mq').forEach(card => {
     const q = byId[card.dataset.mq], sol = card.querySelector('.msol'), sb = card.querySelector('[data-msol]'), fb = card.querySelector('.afb');
     sb.onclick = () => { sol.hidden = !sol.hidden; sb.textContent = sol.hidden ? 'أظهر الحل' : 'إخفاء الحل'; };
+    card.querySelector('[data-mpen]').onclick = async e => {
+      const k = 'mq|' + q.id, b = e.currentTarget;
+      try { // the question is text here, not a picture: the pad shows a copy of it on top of the paper
+        const c = document.createElement('div'); c.append(card.querySelector('.mqq').cloneNode(true)); const o = card.querySelector('.mopts'); if (o) { const l = document.createElement('div'); l.className = 'mopts'; l.append(...[...o.children].map(x => { const d = document.createElement('div'); d.className = 'mopt'; d.append(...[...x.cloneNode(true).childNodes]); return d; })); c.append(l); }
+        await penLib(); await JMPEN.open({ id: k, html: c, file: q.id, title: `${q.y}${q.s ? ' تكميلي' : ''} · ${q.ref}`, colour: getComputedStyle($('#app')).getPropertyValue('--gc') || '#16265a', sol: () => { const s = document.createElement('div'); s.className = 'sol hw msol'; s.innerHTML = sol.innerHTML; return s; }, done: penDone(k, b.querySelector('span')) });
+      } catch (x) { penFail(x); }
+    };
     card.querySelectorAll('.mopt').forEach(b => b.onclick = () => {
       if (card.dataset.done) return; const k = +b.dataset.k, ok = k === q.ok; card.dataset.done = 1;
       b.classList.add(ok ? 'right' : 'wrong'); card.querySelectorAll('.mopt')[q.ok]?.classList.add('right');
