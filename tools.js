@@ -112,16 +112,18 @@ function preview(input) {
 /* ---------- counters (public) ---------- */
 const NS = 'jomath-amer-aldaboubi';
 const CNT = { base: 'https://abacus.jasoncameron.dev' };
-async function hit(key) { try { const r = await fetch(`${CNT.base}/hit/${NS}/${key}`); return (await r.json()).value; } catch (e) { return null; } }
+// a test copy of the site only reads the counter, so it never adds to the real numbers
+const LIVE = /github\.io$/.test(location.hostname);
+async function hit(key) { if (!LIVE) return getC(key); try { const r = await fetch(`${CNT.base}/hit/${NS}/${key}`); return (await r.json()).value; } catch (e) { return null; } }
 async function getC(key) { try { const r = await fetch(`${CNT.base}/get/${NS}/${key}`); if (!r.ok) return 0; return (await r.json()).value; } catch (e) { return null; } }
 const stats = { users: null, solved: null, visits: null, listeners: [] };
-function emit() { stats.listeners.forEach(f => f(stats)); document.querySelectorAll('[data-stat]').forEach(el => { const v = stats[el.dataset.stat]; if (v != null) el.textContent = Number(v).toLocaleString('en-US'); }); }
+function emit() { stats.listeners.forEach(f => f(stats)); document.querySelectorAll('[data-stat]').forEach(el => { const v = stats[el.dataset.stat]; if (v != null) el.textContent = Number(v).toLocaleString('en-US'); const li = el.closest('.cnt li'); if (li) li.hidden = v == null && stats.done; }); }
 async function initCounters() {
   let first = !store.get('jm_uid');
   if (first) store.set('jm_uid', Math.random().toString(36).slice(2));
   let ses = false; try { ses = sessionStorage.getItem('jm_ses'); sessionStorage.setItem('jm_ses', 1); } catch (e) { }
   const [u, v, s] = await Promise.all([first ? hit('users') : getC('users'), ses ? getC('visits') : hit('visits'), getC('solved')]);
-  stats.users = u; stats.visits = v; stats.solved = s; emit();
+  stats.users = u; stats.visits = v; stats.solved = s; stats.done = true; emit();
 }
 function solvedOnce(id) {
   let set; try { set = JSON.parse(store.get('jm_solved') || '[]'); } catch (e) { set = []; }
@@ -324,5 +326,5 @@ function wireTable() {
   $('#dStat', dock).onclick = () => { const [xs, fs] = vals(); const s = xs.map((x, k) => x ? `${x}:${fs[k] || 1}` : '').filter(Boolean).join(','); try { $('#dOut', dock).innerHTML = statOf(s); } catch (e) { $('#dOut', dock).innerHTML = '<p class="ghint">أدخل القيم أولًا.</p>'; } };
 }
 
-window.JMT = { check, pretty, preview, chips, openTool, norm, initCounters, solvedOnce, mySolved, stats, ICON, TOOLS };
+window.JMT = { emit, check, pretty, preview, chips, openTool, norm, initCounters, solvedOnce, mySolved, stats, ICON, TOOLS };
 })();

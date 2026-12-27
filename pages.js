@@ -14,7 +14,7 @@ const P = k => S.prog[k] || (S.prog[k] = {});
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
 const count = (n, w) => { const r = n % 100; return n === 1 ? w[0] : n === 2 ? w[1] : `${n} ${r >= 3 && r <= 10 ? w[2] : r >= 11 ? w[3] : w[4]}`; };
 const Q_ = ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا', 'سؤال'], L_ = ['درس واحد', 'درسان', 'دروس', 'درسًا', 'درس'], M_ = ['علامة', 'علامتان', 'علامات', 'علامة', 'علامة'];
-const ICON = { game: 'M7 7h10a5 5 0 0 1 5 5.500l-.5 3a2.500 2.500 0 0 1-4.500 1L15.500 15h-7L7 16.500a2.500 2.500 0 0 1-4.500-1L2 12.500A5 5 0 0 1 7 7ZM8 9.500v4M6 11.500h4M15.500 10.500h.01M17.500 12.500h.01', left: 'M15 5l-7 7 7 7', ready: 'M5 12.500l4.500 4.500L19 7', rules: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', cards: 'M8 7h12v13H8zM4 16V4h12', sheet: 'M6 3h8.500L19 7.500V21H6zM9.500 12h6M9.500 16h6', speak: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11' };
+const ICON = { map: 'M9 9h6v6H9zM3 4h5v3.500H3zM16 4h5v3.500h-5zM3 16.500h5V20H3zM16 16.500h5V20h-5zM8 6.500l2 2.500M16 6.500L14 9M8 17.500l2-2.500M16 17.500L14 15', game: 'M7 7h10a5 5 0 0 1 5 5.500l-.5 3a2.500 2.500 0 0 1-4.500 1L15.500 15h-7L7 16.500a2.500 2.500 0 0 1-4.500-1L2 12.500A5 5 0 0 1 7 7ZM8 9.500v4M6 11.500h4M15.500 10.500h.01M17.500 12.500h.01', left: 'M15 5l-7 7 7 7', ready: 'M5 12.500l4.500 4.500L19 7', rules: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', cards: 'M8 7h12v13H8zM4 16V4h12', sheet: 'M6 3h8.500L19 7.500V21H6zM9.500 12h6M9.500 16h6', speak: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11' };
 const ico = k => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 
 /* ---------- data ---------- */
@@ -51,6 +51,10 @@ function appBar() {
 }
 document.addEventListener('appmode', () => { if ($('.appbar') && APPMODE.done) $('.appbar').remove(); });
 
+/* ---------- the counter: real numbers only (tools.js) ---------- */
+const counter = () => `<ul class="cnt" aria-label="عدّاد الموقع"><li><b data-stat="visits">…</b><span>زيارة</span></li><li><b data-stat="solved">…</b><span>سؤال محلول</span></li><li><b>${S.data.grades.flatMap(lessonsOf).reduce((a, x) => a + x.L.q.length, 0).toLocaleString('en-US')}</b><span>سؤال متاح</span></li></ul>`;
+const showCount = () => { if (window.JMT) JMT.emit(); };
+
 /* ---------- first page: which class ---------- */
 // a new student has no class yet, so links that need one bring him back to the covers
 const ASK = 'اختر صفك أولًا، ثم نفتح لك دروسه وأسئلته.';
@@ -62,14 +66,14 @@ function viewGrades(ask) {
   const cov = S.data.grades.map(G => `<a class="cov${G.id === '11' ? ' long' : ''}" href="#g-${G.id}" style="--c:${HEX[G.id]}" aria-label="${GSHORT[G.id]}"><span class="net"></span><span class="lb"><b>${G.id.replace('B', '')}</b></span><span class="nm">${COVER[G.id]}</span></a>`).join('')
     + `<a class="cov" href="#sheets" style="--c:#33415f" aria-label="للمعلم: أوراق العمل"><span class="net"></span><span class="lb">${ico('sheet')}</span><span class="nm">للمعلم</span></a>`;
   const row = (h, a, b) => `<li><a href="#${h}"><b>${a}</b><i></i><span>${b}</span></a></li>`;
-  app.innerHTML = `<div class="wrapx first"><section class="pick"><div><h1 class="t0">في أي صف أنت؟</h1><p class="say" id="sayg" role="status">${ask ? ASK : `${count(all.length, L_)} و${count(nq, Q_)} من كتب المنهاج الأردني. اختر دفترك لتبدأ.`}</p></div><div class="covers">${cov}</div><p class="soon">الصفوف من الأول إلى السادس: قريبًا.</p></section>
+  app.innerHTML = `<div class="wrapx first"><section class="pick"><div><h1 class="t0">في أي صف أنت؟</h1><p class="say" id="sayg" role="status">${ask ? ASK : `${count(all.length, L_)} و${count(nq, Q_)} من كتب المنهاج الأردني. اختر دفترك لتبدأ.`}</p></div><div class="covers">${cov}</div>${counter()}<p class="soon">الصفوف من الأول إلى السادس: قريبًا.</p></section>
     <div class="side1"><section class="sq" style="display:flex;flex-direction:column;gap:12px"><div><h2 class="t1">هكذا نشرح</h2><p class="say" style="font-size:15px">الصف السابع، العدد النسبي</p></div><p class="t2">${rich('اكتب $0.45$ على صورة كسر.')}</p>
       <ol class="steps">${[['منزلتان بعد الفاصلة، فالمقام 100.', '0.45=\\frac{45}{100}'], ['اقسم البسط والمقام على 5.', '\\frac{45}{100}=\\frac{9}{20}']].map(([r, m], i) => `<li><i>${i + 1}</i><div><p>${r}</p><div class="mth hw" data-t="${m}"></div></div></li>`).join('')}</ol>
       <div class="rowx" style="border-top:1.5px dashed var(--muted);padding-top:12px;margin:0"><p class="t2">${rich('جرّب أنت: $0.6$')}</p><button type="button" class="big hwb" id="try1">أظهر الجواب</button><div class="hw" id="try2" hidden style="font-size:1.4em" data-t="0.6=\\frac{6}{10}=\\frac{3}{5}"></div></div></section>
       <section class="with"><h2 class="t1">وأنت تحل</h2><ul>${[['القلم', 'اكتب حلك بيدك على الشاشة'], ['لوحة الرموز', 'اكتب الكسر والجذر بسهولة'], ['الآلة الحاسبة', 'تعطيك الجواب كسرًا أو جذرًا']].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section></div>
     <section class="all"><h2 class="t1">ماذا في الموقع؟</h2><ul class="idx">${row('g-' + S.grade, 'الشرح والأمثلة', count(all.length, L_))}${row('g-' + S.grade, 'أسئلة الكتاب', count(nq, Q_))}<li><a href="play/"><b>ألعاب الدروس</b><i></i><span>${all.length} لعبة</span></a></li>${row('daily', 'تدريب اليوم', '5 أسئلة كل يوم')}${row('dict', 'القاموس', 'عربي وإنجليزي')}${row('sheets', 'أوراق عمل للطباعة', 'لكل درس')}${row('min', 'الأسئلة الوزارية للتوجيهي', '2023 إلى 2026')}<li class="getapp"><a href="install.html"><b>التطبيق على موبايلك</b><i></i><span>ثبّته في دقيقة</span></a></li></ul></section></div>`;
   if (!store.get('jm_grade')) app.querySelectorAll('.idx a[href^="#g-"]').forEach(a => a.onclick = e => { e.preventDefault(); askGrade(); });
-  appBar(); tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
+  appBar(); showCount(); tex(app); $('#try1').onclick = () => { $('#try1').hidden = true; $('#try2').hidden = false; };
 }
 
 // book questions he did not get right: they come back on a set day
@@ -88,7 +92,7 @@ function viewGrade(gid) {
   const units = T.units.map(U => {
     const u = unitOf(`${G.id}-${T.t}-${U.u}`), o = open[ok] === U.u, r = P('_r')[u.id];
     return `<div class="un"><button type="button" data-u="${U.u}" aria-expanded="${o}"><span class="uno">الوحدة <b>${U.u}</b></span><span class="unm">${esc(bare(U.t))}</span><span class="uc">${unitSay(u)}</span></button>
-      <div class="ub"${o ? '' : ' hidden'}><div class="ut4"><a href="#ready-${u.id}">${ico('ready')}<span>جاهز للوحدة؟<small>${r ? `${r[0]} من 5` : '5 أسئلة سهلة'}</small></span></a><a href="#rules-${u.id}">${ico('rules')}<span>ورقة القوانين<small>صفحة للمراجعة</small></span></a><a href="#cards-${u.id}">${ico('cards')}<span>بطاقات<small>كلمات وقوانين</small></span></a><a href="#wu-${u.id}">${ico('sheet')}<span>ورقة عمل<small>من كل الوحدة</small></span></a></div>
+      <div class="ub"${o ? '' : ' hidden'}><div class="ut4"><a href="#ready-${u.id}">${ico('ready')}<span>جاهز للوحدة؟<small>${r ? `${r[0]} من 5` : '5 أسئلة سهلة'}</small></span></a><a href="#rules-${u.id}">${ico('rules')}<span>ورقة القوانين<small>صفحة للمراجعة</small></span></a><a href="#map-${u.id}">${ico('map')}<span>خريطة ذهنية<small>الوحدة في صفحة</small></span></a><a href="#cards-${u.id}">${ico('cards')}<span>بطاقات<small>كلمات وقوانين</small></span></a><a href="#wu-${u.id}">${ico('sheet')}<span>ورقة عمل<small>من كل الوحدة</small></span></a></div>
       <ul>${u.ls.map(x => `<li class="l3"><a href="#n-${x.key}"><span class="nm">${x.L.n}. ${esc(bare(x.L.t))}</span>${lessonSay(x)}</a><span class="go3">${[['n', 'تعلّم'], ['q', 'تدرّب'], ['t', 'اختبر']].map(([h, t]) => `<a href="#${h}-${x.key}" aria-label="${t}: ${esc(bare(x.L.t))}">${t}</a>`).join('')}</span></li>`).join('')}</ul></div></div>`;
   }).join('');
   app.innerHTML = `<div class="bk"><span class="net"></span><div class="in"><div class="tp"><div class="lab"><div><span>المادة</span><b>الرياضيات</b><span>الصف</span><b>${LONG[G.id]}</b><span>الاسم</span><b>${esc(S.user ? S.user.displayName || '' : '')}</b></div></div><a class="wb" href="#grades">غيّر الصف</a></div>
@@ -99,8 +103,8 @@ function viewGrade(gid) {
       ${again(G)}
       <section id="wod" class="o4"></section>
       <section class="o5"><h2 class="t1">أدوات</h2><ul class="idx"><li><a href="play/#g${G.id}"><b>ألعاب الدروس</b><i></i><span>لعبة لكل درس</span></a></li>${G.id === '12' ? row('min', 'الأسئلة الوزارية', '2023 إلى 2026') : ''}${row('sheets', 'أوراق العمل', 'لكل درس ووحدة')}${row('test', 'اختبار تبنيه بنفسك', 'اختر الدروس والمستوى')}${row('progress', 'أين أنا الآن؟', 'أضعف دروسك أولًا')}</ul></section>
-    </div><div class="c2"><section><h2 class="t1">الفهرس</h2><div class="units">${units}</div></section></div></div>`;
-  appBar();
+    </div><div class="c2"><section><h2 class="t1">الفهرس</h2><div class="units">${units}</div></section>${counter()}</div></div>`;
+  appBar(); showCount();
   const ra = $('#rvgo'); if (ra) ra.onclick = () => JM.review.start(G.id);
   $$('[data-tm]').forEach(b => b.onclick = () => { pick[G.id] = b.dataset.tm; viewGrade(G.id); });
   $$('.un>button').forEach(b => b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; open[ok] = o ? +b.dataset.u : 0;
@@ -319,9 +323,43 @@ const ruleHTML = r => `<div class="rr"><b>${rich(r.b)}</b>${r.t ? `<span class="
 async function viewRules(id) {
   quiet(); const u = unitOf(id); if (!u) return JM.home(); setNav('home'); setGC(u.G.id); S.grade = u.G.id; const N = await loadNotes(u.G.id); if (location.hash !== '#rules-' + id) return;
   app.innerHTML = `<div class="wrapx pr" style="padding-block:18px 44px"><div class="noprint"><a class="back" href="#g-${u.G.id}">${GSHORT[u.G.id]}</a></div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px"><div><h1 class="t0" style="font-size:clamp(34px,5vw,54px)">قوانين الوحدة ${u.U.u}</h1><p class="say">${esc(bare(u.U.t))}. ${GSHORT[u.G.id]}، ${TN[u.T.t]}. JOMATH، إعداد د. عامر الدبوبي</p></div><div class="rowx noprint" style="margin:0"><button type="button" class="big" id="pr">اطبع الصفحة</button><a class="big line" href="#cards-${id}">بطاقات</a></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px"><div><h1 class="t0" style="font-size:clamp(34px,5vw,54px)">قوانين الوحدة ${u.U.u}</h1><p class="say">${esc(bare(u.U.t))}. ${GSHORT[u.G.id]}، ${TN[u.T.t]}. JOMATH، إعداد د. عامر الدبوبي</p></div><div class="rowx noprint" style="margin:0"><button type="button" class="big" id="pr">اطبع الصفحة</button><a class="big line" href="#map-${id}">خريطة ذهنية</a><a class="big line" href="#cards-${id}">بطاقات</a></div></div>
     <div class="rl${TIGHT.includes(id) ? ' tight' : ''}">${u.ls.map(x => `<section><h2>${x.L.n}. ${esc(bare(x.L.t))}</h2>${rulesOf(N[x.key]).map(ruleHTML).join('')}</section>`).join('')}</div></div>`;
   tex(app); fitFx(app); $('#pr').onclick = () => JM.print();
+}
+
+/* ---------- mind map of a unit: the unit in the middle, a branch for every lesson, its main rules on the branch ---------- */
+const MAPW = { new: 'الجديد', original: 'الأصلي', pc: 'النسبة', opp: 'المقابل', adj: 'المجاور', hyp: 'الوتر', density: 'الكثافة', 'class width': 'طول الفئة', 'area of': 'مساحة', Area: 'المساحة', 'bin size': 'السعة', 'right triangle': 'المثلث قائم', vertex: 'الرأس', and: 'و', even: 'زوجي', odd: 'فردي', 'sector angle': 'زاوية القطاع', rank: 'الرتبة', 'no real solution': 'لا حل حقيقي', increasing: 'متزايد', decreasing: 'متناقص', 'local max': 'عظمى محلية', 'local min': 'صغرى محلية', 'factor of': 'عامل من عوامل', 'seasonal variation': 'التباين الموسمي', actual: 'الفعلية', estimated: 'المقدّرة', predicted: 'المتوقعة', 'estimate from trend line': 'التقدير من خط الاتجاه', 'mean seasonal variation': 'متوسط التباين الموسمي', 'lower bound': 'الحد الأدنى', 'sum of item sizes': 'المجموع', 'sum of sizes': 'المجموع', waste: 'الفراغ', 'bins used': 'الصناديق' };
+function mapRules(n) {
+  const bs = (n && n.blocks) || [], ok = t => t.length < 95 && !/\\begin|\\\\/.test(t), f = bs.filter(b => b.t === 'formula'), short = f.filter(b => ok(b.tex));
+  if (f.length) return (short.length ? short : f).slice(0, 3).map(b => ({ h: b.label || '', t: b.tex.replace(/\\(?:text|mathrm)\{(\s*)([A-Za-z][A-Za-z /-]*?)(\s*)\}/g, (m, a, w, z) => (MAPW[w] ? `\\text{${a}${MAPW[w]}${z}}` : m)) }));
+  const d = bs.filter(b => b.t === 'def').map(b => ({ h: b.term, x: b.x.length < 150 ? b.x : '' })).slice(0, 3); if (d.length) return d;
+  return bs.filter(b => b.t === 'list').flatMap(b => b.items).filter(x => x.length < 110).slice(0, 3).map(x => ({ h: '', x }));
+}
+/** Draws the lines from the middle to every branch. In one column (phones) they hang from one line at the side. */
+function mapWires(m) {
+  const g = m.querySelector('svg'), z = m.classList.contains('mmp') ? +m.style.zoom || 1 : 1, B = m.getBoundingClientRect(), c = m.querySelector('.mmc').getBoundingClientRect(), one = getComputedStyle(m).getPropertyValue('--one').trim() === '1', r = v => Math.round(v / z * 10) / 10;
+  const T = [...m.querySelectorAll('.mmt')].pop().getBoundingClientRect(), trunk = one ? `<path d="M${r(B.width - 7)} ${r(c.bottom - B.top)}V${r(T.top + T.height / 2 - B.top)}" stroke="currentColor"/>` : '';
+  g.setAttribute('viewBox', `0 0 ${r(B.width)} ${r(B.height)}`); g.innerHTML = trunk + [...m.querySelectorAll('.mmb')].map(b => {
+    const h = b.querySelector('.mmt').getBoundingClientRect(), y = h.top + h.height / 2 - B.top, right = h.left > c.left, x2 = (one || !right ? h.right : h.left) - B.left, col = b.style.getPropertyValue('--c');
+    if (one) { const x = B.width - 7; return `<path d="M${r(x)} ${r(y)}H${r(x2)}" stroke="${col}"/>`; }
+    const x1 = (right ? c.right : c.left) - B.left, y1 = c.top + c.height / 2 - B.top, k = (x2 - x1) * .55; return `<path d="M${r(x1)} ${r(y1)}C${r(x1 + k)} ${r(y1)} ${r(x2 - k)} ${r(y)} ${r(x2)} ${r(y)}" stroke="${col}"/>`;
+  }).join('');
+}
+const MC = ['#0a7580', '#b71f34', '#1a66bf', '#8a5e00', '#6a34c9', '#12824b', '#bf4f0a', '#33415f'];
+async function viewMap(id) {
+  quiet(); const u = unitOf(id); if (!u) return JM.home(); setNav('home'); setGC(u.G.id); S.grade = u.G.id; const N = await loadNotes(u.G.id); if (location.hash !== '#map-' + id) return;
+  const lines = x => mapRules(N[x.key]).map(r => `<li>${r.h ? `<b>${rich(r.h)}</b>` : ''}${r.t ? `<span class="fx" data-fx="${esc(r.t)}"></span>` : r.x ? `<span>${rich(r.x)}</span>` : ''}</li>`).join('');
+  const br = (x, i) => `<li class="mmb" style="--c:${MC[i % 8]}"><a class="mmt" href="#n-${x.key}"><i>${x.L.n}</i>${esc(bare(x.L.t))}</a><ul>${lines(x)}</ul><button type="button" class="mms noprint">أظهر القواعد</button></li>`;
+  const half = Math.ceil(u.ls.length / 2), side = (a, k) => `<ul class="mmside">${a.map((x, i) => br(x, i + k)).join('')}</ul>`;
+  app.innerHTML = `<div class="wrapx mmw"><div class="noprint mmtop"><div><a class="back" href="#g-${u.G.id}">${GSHORT[u.G.id]}</a><h1 class="t0">خريطة ذهنية</h1><p class="say">اضغط على درس لتفتحه. أو أخفِ القواعد، وحاول أن تتذكرها.</p></div><div class="rowx" style="margin:0"><button type="button" class="big" id="mmh" aria-pressed="false">أخفِ القواعد واختبر نفسك</button><button type="button" class="big line" id="pr">اطبع الخريطة</button></div></div>
+    <div class="mmap"><svg aria-hidden="true"></svg>${side(u.ls.slice(0, half), 0)}<div class="mmc"><small>الوحدة ${u.U.u}</small><b>${esc(bare(u.U.t))}</b><small>${GSHORT[u.G.id]} · ${TN[u.T.t]}</small></div>${side(u.ls.slice(half), half)}</div><p class="mmf">JOMATH، إعداد د. عامر الدبوبي</p></div>`;
+  const m = $('.mmap'), draw = () => { if (m.isConnected) mapWires(m); }; tex(app); fitFx(app); draw(); if (document.fonts) document.fonts.ready.then(() => { if (m.isConnected) { fitFx(m); draw(); } });
+  new ResizeObserver(draw).observe(m);
+  $('#mmh').onclick = e => { const on = m.classList.toggle('mmq'); $$('.mmb', m).forEach(b => b.classList.remove('seen')); e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'أظهر كل القواعد' : 'أخفِ القواعد واختبر نفسك'; draw(); };
+  $$('.mms', m).forEach(b => b.onclick = () => { b.closest('.mmb').classList.add('seen'); draw(); });
+  // one landscape page: lay it out at the width of the paper, then make it smaller if it is too tall
+  $('#pr').onclick = () => { m.classList.add('mmp'); m.style.zoom = 1; fitFx(m); const z = Math.min(1, 1040 / m.offsetWidth, 670 / m.offsetHeight); m.style.zoom = z.toFixed(3); mapWires(m); const st = document.createElement('style'); st.textContent = '@page{size:A4 landscape;margin:9mm}'; document.head.append(st); const back = () => { removeEventListener('afterprint', back); st.remove(); m.classList.remove('mmp'); m.style.zoom = ''; fitFx(m); draw(); }; addEventListener('afterprint', back); JM.print(); };
 }
 
 /* ---------- cards ---------- */
@@ -436,7 +474,7 @@ document.addEventListener('click', e => {
   const dl = c('dialog#wordDlg,dialog#findDlg'); if (dl && (e.target === dl || c('[data-close]') || c('a[href^="#"]'))) dl.close();
 });
 JM.routes.push([/^home$/, JM.home], [/^grades$/, viewGrades], [/^g-(.+)$/, viewGrade], [/^(?:notes|questions)$/, () => viewGrade(S.grade)], [/^(?:notes|questions)-(.+)$/, viewGrade], [/^daily$/, () => { if (store.get('jm_grade')) return viewDaily(); viewGrades(true); $('#sayg').classList.add('ask'); }], [/^dict$/, () => viewDict(S.grade)], [/^dict-(.+)$/, viewDict],
-  [/^ready-(.+)$/, viewReady], [/^rules-(.+)$/, viewRules], [/^cards-(.+)$/, viewCards], [/^sheets$/, viewSheets], [/^(w|wu|wq)-(.+)$/, viewSheet]);
+  [/^ready-(.+)$/, viewReady], [/^rules-(.+)$/, viewRules], [/^map-(.+)$/, viewMap], [/^cards-(.+)$/, viewCards], [/^sheets$/, viewSheets], [/^(w|wu|wq)-(.+)$/, viewSheet]);
 if (window.JM_PREVIEW) { // the private preview: no pictures of the book, no printing, no counters
   const d = $('#demo'); d.hidden = false; d.firstElementChild.textContent = 'نسخة للتجربة. الطباعة وصور أسئلة الكتاب تعمل على الموقع نفسه فقط.';
   $$('.stat-live').forEach(e => e.hidden = true);
