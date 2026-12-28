@@ -264,7 +264,7 @@ JM.wireJumps = root => {
 JM.afterNotes = (root, f) => {
   $$('.fml .ft[data-t]', root).forEach(el => { el.dataset.fx = el.dataset.t; el.removeAttribute('data-t'); el.classList.add('fx'); }); fitFx(root); JM.fitM(root);
   const u = uid(f), a = (h, i, t, s) => `<a class="big line ib" href="#${h}">${ico(i)}${t}</a>`, pn = root.querySelector('.pn');
-  if (pn) pn.insertAdjacentHTML('beforebegin', gameCard(f) + `<div class="after">${a('rules-' + u, 'rules', 'ورقة القوانين')}${a('cards-' + u, 'cards', 'بطاقات الوحدة')}${a('w-' + f.key, 'sheet', 'ورقة عمل')}</div>`);
+  if (pn) pn.insertAdjacentHTML('beforebegin', gameCard(f) + `<div class="after">${a('map-' + u, 'map', 'خريطة ذهنية')}${a('rules-' + u, 'rules', 'ورقة القوانين')}${a('cards-' + u, 'cards', 'بطاقات الوحدة')}${a('w-' + f.key, 'sheet', 'ورقة عمل')}</div>`);
   loadDict().then(() => { if (!root.isConnected || !root.querySelector('.note')) return; if (linkWords(root, f.G.id, u)) root.querySelector('.note').insertAdjacentHTML('afterbegin', '<p class="exl">الكلمة التي تحتها نقاط: اضغط عليها لترى معناها.</p>'); });
 };
 

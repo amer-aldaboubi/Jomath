@@ -414,3 +414,4 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
 .mmb .fx{font-size:min(1em,4.4vw)}
 .mmap.mmp{width:1060px;gap:0 60px}.mmp .mmside{gap:14px}
 @media print{.mmw{padding:0;max-width:none}.mmap{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;margin-inline:auto}.mmf{margin-top:8px}}
+.lhead .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px}.lhead .crumb .mapl{margin-inline-start:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid currentColor;border-radius:12px;text-decoration:none;font:600 15.5px/1 var(--f-display);color:#fff}
