@@ -1,7 +1,8 @@
 /* JOMATH tools: calculator, graph, table, answer checking, public counters.
    © 2026 Dr. Amer Al-Daboubi. All rights reserved. */
 (() => {
-const M = () => window.math;
+// The maths library loads in the background. If it is needed before it is here, it is fetched on the spot.
+const M = () => { if (!window.math) { const x = new XMLHttpRequest(); x.open('GET', 'lib/math-15.3.0.min.js', false); x.send(); if (x.status === 200) (0, eval)(x.responseText); } return window.math; };
 const frac3 = v => { const f = M().fraction(v); return { s: Number(f.s), n: Number(f.n), d: Number(f.d) }; };
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

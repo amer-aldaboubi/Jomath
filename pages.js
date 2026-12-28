@@ -6,7 +6,7 @@
 const JM = window.JM, { S, $, store, esc, rich, tex, cleanQ, stepsHTML, G_, lessonsOf, findLesson, loadNotes, lessonStats, saveProg, setNav, setGC, norm, searchIdx, toast, lessonHead, GSHORT, TN, LVN, LVX } = JM;
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const app = $('#app'), SITE = 'https://amer-aldaboubi.github.io/Jomath/';
-const HEX = { '7': '#0a7580', '8': '#bf4f0a', '9': '#6a34c9', '10': '#12824b', '11': '#1a66bf', '12': '#b71f34', '12B': '#8a5e00' };
+const HEX = { '7': '#0a7580', '8': '#ad4504', '9': '#6a34c9', '10': '#12824b', '11': '#1a66bf', '12': '#b71f34', '12B': '#8a5e00' };
 const LONG = { '7': 'السابع', '8': 'الثامن', '9': 'التاسع', '10': 'العاشر', '11': 'الحادي عشر', '12': 'التوجيهي، أكاديمي', '12B': 'التوجيهي، أعمال' };
 const COVER = { ...LONG, '12': 'أكاديمي', '12B': 'أعمال' };
 const bare = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '');

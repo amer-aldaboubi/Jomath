@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JOMATH</title>
+<title>JOMATH | رياضيات المنهاج الأردني من الصف السابع إلى التوجيهي</title>
+<link rel="canonical" href="https://amer-aldaboubi.github.io/Jomath/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="JOMATH"><meta property="og:locale" content="ar_JO">
+<meta property="og:title" content="JOMATH | رياضيات المنهاج الأردني"><meta property="og:description" content="شرح الدروس، أسئلة مصنفة حسب المستوى مع الحلول، أوراق عمل واختبارات، من الصف السابع إلى التوجيهي.">
+<meta property="og:url" content="https://amer-aldaboubi.github.io/Jomath/"><meta property="og:image" content="https://amer-aldaboubi.github.io/Jomath/app-card.jpg">
 <meta name="author" content="د. عامر الدبوبي – Dr. Amer Al-Daboubi">
 <meta name="copyright" content="© 2026 Dr. Amer Al-Daboubi. All rights reserved.">
 <meta name="description" content="JOMATH – منصّة مراجعة الرياضيات للمنهاج الأردني من الصف السابع حتى التوجيهي: ملخصات الدروس، أسئلة الكتاب مصنّفة حسب المستوى، اختبارات مخصّصة، ونقاط القوة والضعف.">
@@ -18,9 +22,11 @@
 <script src="appmode.js?v=20261224d" data-splash></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="katex.css">
-<link rel="stylesheet" href="hw.css">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
+<link rel="preload" href="data.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="katex.css?v=2">
+<link rel="stylesheet" href="hw.css?v=2">
 <style>
 /* Layout: revision platform — top tool nav, course page (units → lessons with progress), lesson pages for notes and practice, test builder, progress dashboard */
 :root{
@@ -124,7 +130,7 @@ main{min-height:60vh}
 .pbar i{display:block;height:100%}
 .pbar .ok{background:var(--easy)}.course .pbar .ok,.course .pbar .pa,.course .pbar .no{background:#fff}.pbar .pa{background:var(--med)}.pbar .no{background:var(--hard)}
 .chead,.lhead{background:var(--gc,var(--navy));box-shadow:0 0 0 100vmax var(--gc,var(--navy));clip-path:inset(0 -100vmax);color:#fff;margin-bottom:20px}
-.chead .crumb,.chead .crumb a,.lhead .crumb,.lhead .crumb a{color:rgba(255,255,255,.85)}
+.chead .crumb,.chead .crumb a,.lhead .crumb,.lhead .crumb a{color:rgba(255,255,255,.96)}
 .chead h1,.lhead h1{color:#fff}
 .chead .tabs a,.chead .tabs button,.lhead .tabs a{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
 .chead .tabs [aria-pressed="true"],.chead .tabs [aria-current="page"],.lhead .tabs [aria-current="page"]{background:#fff;color:var(--ink);border-color:#fff}
@@ -418,7 +424,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261228h">
+<link rel="stylesheet" href="look.css?v=20261228i">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -448,10 +454,11 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
   <button type="button" class="gbtn" id="gateBtn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button>
   <div id="gateHelp" class="ghelp" hidden></div>
   <p class="gnote">الدخول مجاني. نستخدم اسمك وبريدك فقط لحفظ تقدّمك.</p>
+  <nav class="gls" aria-label="دروس كل صف"><b>شاهد دروس صفك:</b><a href="grade-7.html">السابع</a><a href="grade-8.html">الثامن</a><a href="grade-9.html">التاسع</a><a href="grade-10.html">العاشر</a><a href="grade-11.html">الحادي عشر</a><a href="grade-12.html">التوجيهي الأكاديمي</a><a href="grade-12-business.html">توجيهي رياضيات الأعمال</a></nav>
   <p class="getapp"><a href="install.html">ثبّت التطبيق على موبايلك</a></p>
   <p class="gfoot">© 2026 د. عامر الدبوبي · جميع الحقوق محفوظة</p>
 </div></section>
-<main id="app"><div class="wrap empty">جارٍ التحميل…</div></main>
+<main id="app"><div class="wrap empty" style="min-height:100vh">جارٍ التحميل…</div></main>
 
 <footer class="foot"><div class="wrap">
   <div><b>JOMATH</b> · منصّة مراجعة الرياضيات للمنهاج الأردني · إعداد د. عامر الدبوبي</div>
@@ -490,8 +497,8 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="lib/katex-0.16.11.min.js"></script>
-<script src="lib/math-15.3.0.min.js"></script>
-<script src="tools.js?v=20261228b"></script>
+<script async src="lib/math-15.3.0.min.js"></script>
+<script src="tools.js?v=20261228i"></script>
 <script src="config.js?v=5"></script>
 <script>
 (() => {
@@ -1180,10 +1187,14 @@ async function viewAdmin() {
     document.querySelectorAll('[data-done]').forEach(b => b.onclick = async () => { await db.collection('feedback').doc(b.dataset.done).update({ status: b.dataset.v }); viewAdmin(); });
   } catch (e) { $('#adm').innerHTML = '<div class="empty">تعذّر تحميل البيانات.</div>'; console.warn(e); }
 }
+// Formulas are measured when a page is drawn, so pages with maths wait (3 seconds at most) for the maths fonts.
+let mfOk = false, mfP = null;
+const mathFonts = () => mfP || (mfP = Promise.race([Promise.allSettled(['16px KaTeX_Main', 'bold 16px KaTeX_Main', 'italic 16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px KaTeX_Size3', '16px KaTeX_Size4', '16px KaTeX_AMS', "16px 'HW Latin'", "bold 16px 'HW Latin'"].map(f => document.fonts.load(f)).concat(["16px 'HW Ruqaa'", "bold 16px 'HW Ruqaa'"].map(f => document.fonts.load(f, 'درس')))), new Promise(r => setTimeout(r, 3000))]).then(() => { mfOk = true; }));
 function render() {
   if (!S.data) return;
   clearInterval(S.tick);
   const h = location.hash.slice(1) || 'home';
+  if (!mfOk && !/^(home|grades|g-|admin|progress|dict)/.test(h)) { mathFonts().then(render); return; }
   let m;
   document.body.classList.remove('notools');
   for (const [re, fn] of JM.routes) if ((m = h.match(re))) return fn(...m.slice(1));
@@ -1211,13 +1222,13 @@ const review = {
 };
 const JM = window.JM = { review, S, C, $, store, esc, rich, tex, cleanQ, stepsHTML, exHTML, wireEx, G_, lessonsOf, findLesson, neighbours, loadNotes, loadSol, loadImg, lessonStats, gradeStats, pbar, saveProg, setNav, setGC, norm, searchIdx, toast, lessonHead, render, GSHORT, TN, LV, LVN, LVX, STATIC, routes: [] };
 if (window.JMT && !window.JM_PREVIEW) JMT.initCounters();
-window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r.json()).then(d => { S.data = d; if (!S.data.grades.find(g => g.id === S.grade)) S.grade = '8'; renderBar(); render(); })
+window.addEventListener('DOMContentLoaded', () => fetch('data.json').then(r => r.json()).then(d => { S.data = d; if (!S.data.grades.find(g => g.id === S.grade)) S.grade = '8'; renderBar(); render(); setTimeout(mathFonts, 800); })
   .catch(() => { $('#app').innerHTML = '<div class="wrap empty">لم تفتح بيانات الدروس. أعد تحميل الصفحة.</div>'; }));
 })();
 </script>
 <script src="remember.js?v=1"></script>
 <script src="review.js?v=1"></script>
-<script src="pages.js?v=20261228h"></script>
+<script src="pages.js?v=20261228i"></script>
 
 </body>
 </html>
