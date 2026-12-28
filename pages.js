@@ -296,9 +296,9 @@ function readyEnd(u, qs, r) {
 
 /* ---------- rules ---------- */
 // a long line of rules is cut at its big spaces, so each rule gets its own line
-function cutTex(t, all) { const out = []; let d = 0, p = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}') d--; else if (!d) { const m = /^(?:,|\\;|\\text\{ ?,? ?\})?\s*(?:\\qquad|\\quad)\s*/.exec(t.slice(i)) || /^,\\;\s*/.exec(t.slice(i)) || (all && /^,\s*(?:\\[ ;,:]\s*)+/.exec(t.slice(i))); if (m && i > p) { out.push(t.slice(p, i)); i += m[0].length - 1; p = i + 1; } } } out.push(t.slice(p)); return out.map(x => x.trim()).filter(Boolean); }
+function cutTex(t, all) { const out = []; let d = 0, p = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}') d--; else if (!d) { const m = /^(?:,|\\;|\\text\{ ?,? ?\})?\s*(?:\\qquad|\\quad)\s*/.exec(t.slice(i)) || /^,\\;\s*/.exec(t.slice(i)) || (all && /^,\s*(?:\\[ ;,:]\s*)+/.exec(t.slice(i))); if (m && i > p) { out.push(t.slice(p, i)); i += m[0].length - 1; p = i + 1; } } } out.push(t.slice(p)); return out.map(x => x.replace(/(?:\s|\\[,;: ]?)+$/, '').trim()).filter(Boolean); }
 // a = b = c  ->  a = b / = c ;  a => b  ->  a / => b
-function cutEq(t) { const out = []; let d = 0, p = 0, n = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}') d--; else if (!d) { const m = /^(?:\\;|\\ )*\\(?:Rightarrow|iff|Leftrightarrow)(?![a-zA-Z])/.exec(t.slice(i)); if (m && i > p + 3) { out.push(t.slice(p, i)); p = i; i += m[0].length - 1; n = 0; } else if (t[i] === '=' && !/\\(?:left|right|not)$/.test(t.slice(0, i))) { if (n++ && i > p + 3) { out.push(t.slice(p, i)); p = i; } } } } out.push(t.slice(p)); return out.map(x => x.trim()).filter(x => x && !/^\\[ ;]$/.test(x)); }
+function cutEq(t) { const out = []; let d = 0, p = 0, n = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}') d--; else if (!d) { const m = /^(?:\\;|\\ )*\\(?:Rightarrow|iff|Leftrightarrow)(?![a-zA-Z])/.exec(t.slice(i)); if (m && i > p + 3) { out.push(t.slice(p, i)); p = i; i += m[0].length - 1; n = 0; } else if (t[i] === '=' && !/\\(?:left|right|not)$/.test(t.slice(0, i))) { if (n++ && i > p + 3) { out.push(t.slice(p, i)); p = i; } } } } out.push(t.slice(p)); return out.map(x => x.replace(/(?:\s|\\[,;: ]?)+$/, '').trim()).filter(Boolean); }
 const K1 = (t, el) => { if (!window.katex) { el.textContent = t; return; } katex.render(t, el, { throwOnError: false, displayMode: false }); };
 function fitFx(root) {
   $$('.fx', root).forEach(el => {
@@ -332,34 +332,24 @@ async function viewRules(id) {
 const MAPW = { new: 'الجديد', original: 'الأصلي', pc: 'النسبة', opp: 'المقابل', adj: 'المجاور', hyp: 'الوتر', density: 'الكثافة', 'class width': 'طول الفئة', 'area of': 'مساحة', Area: 'المساحة', 'bin size': 'السعة', 'right triangle': 'المثلث قائم', vertex: 'الرأس', and: 'و', even: 'زوجي', odd: 'فردي', 'sector angle': 'زاوية القطاع', rank: 'الرتبة', 'no real solution': 'لا حل حقيقي', increasing: 'متزايد', decreasing: 'متناقص', 'local max': 'عظمى محلية', 'local min': 'صغرى محلية', 'factor of': 'عامل من عوامل', 'seasonal variation': 'التباين الموسمي', actual: 'الفعلية', estimated: 'المقدّرة', predicted: 'المتوقعة', 'estimate from trend line': 'التقدير من خط الاتجاه', 'mean seasonal variation': 'متوسط التباين الموسمي', 'lower bound': 'الحد الأدنى', 'sum of item sizes': 'المجموع', 'sum of sizes': 'المجموع', waste: 'الفراغ', 'bins used': 'الصناديق' };
 function mapRules(n) {
   const bs = (n && n.blocks) || [], ok = t => t.length < 95 && !/\\begin|\\\\/.test(t), f = bs.filter(b => b.t === 'formula'), short = f.filter(b => ok(b.tex));
-  if (f.length) return (short.length ? short : f).slice(0, 3).map(b => ({ h: b.label || '', t: b.tex.replace(/\\(?:text|mathrm)\{(\s*)([A-Za-z][A-Za-z /-]*?)(\s*)\}/g, (m, a, w, z) => (MAPW[w] ? `\\text{${a}${MAPW[w]}${z}}` : m)) }));
+  if (f.length) return (short.length ? short : f).slice(0, 3).map(b => ({ h: b.label || '', t: b.tex.replace(/\\(?:text|mathrm)\{(\s*)([A-Za-z][A-Za-z /-]*?)(\s*)\}/g, (m, a, w, z) => (MAPW[w] ? `\\text{${a}${MAPW[w]}${z}}` : m)).replace(/\\left(?![a-z])/g, '\\bigl').replace(/\\right(?![a-z])/g, '\\bigr') }));
   const d = bs.filter(b => b.t === 'def').map(b => ({ h: b.term, x: b.x.length < 150 ? b.x : '' })).slice(0, 3); if (d.length) return d;
   return bs.filter(b => b.t === 'list').flatMap(b => b.items).filter(x => x.length < 110).slice(0, 3).map(x => ({ h: '', x }));
 }
-/** Draws the lines from the middle to every branch. In one column (phones) they hang from one line at the side. */
-function mapWires(m) {
-  const g = m.querySelector('svg'), z = m.classList.contains('mmp') ? +m.style.zoom || 1 : 1, B = m.getBoundingClientRect(), c = m.querySelector('.mmc').getBoundingClientRect(), one = getComputedStyle(m).getPropertyValue('--one').trim() === '1', r = v => Math.round(v / z * 10) / 10;
-  const T = [...m.querySelectorAll('.mmt')].pop().getBoundingClientRect(), trunk = one ? `<path d="M${r(B.width - 7)} ${r(c.bottom - B.top)}V${r(T.top + T.height / 2 - B.top)}" stroke="currentColor"/>` : '';
-  g.setAttribute('viewBox', `0 0 ${r(B.width)} ${r(B.height)}`); g.innerHTML = trunk + [...m.querySelectorAll('.mmb')].map(b => {
-    const h = b.querySelector('.mmt').getBoundingClientRect(), y = h.top + h.height / 2 - B.top, right = h.left > c.left, x2 = (one || !right ? h.right : h.left) - B.left, col = b.style.getPropertyValue('--c');
-    if (one) { const x = B.width - 7; return `<path d="M${r(x)} ${r(y)}H${r(x2)}" stroke="${col}"/>`; }
-    const x1 = (right ? c.right : c.left) - B.left, y1 = c.top + c.height / 2 - B.top, k = (x2 - x1) * .55; return `<path d="M${r(x1)} ${r(y1)}C${r(x1 + k)} ${r(y1)} ${r(x2 - k)} ${r(y)} ${r(x2)} ${r(y)}" stroke="${col}"/>`;
-  }).join('');
-}
-const MC = ['#0a7580', '#b71f34', '#1a66bf', '#8a5e00', '#6a34c9', '#12824b', '#bf4f0a', '#33415f'];
+let mapJs = null, mapNow = null;
 async function viewMap(id) {
-  quiet(); const u = unitOf(id); if (!u) return JM.home(); setNav('home'); setGC(u.G.id); S.grade = u.G.id; const N = await loadNotes(u.G.id); if (location.hash !== '#map-' + id) return;
-  const lines = x => mapRules(N[x.key]).map(r => `<li>${r.h ? `<b>${rich(r.h)}</b>` : ''}${r.t ? `<span class="fx" data-fx="${esc(r.t)}"></span>` : r.x ? `<span>${rich(r.x)}</span>` : ''}</li>`).join('');
-  const br = (x, i) => `<li class="mmb" style="--c:${MC[i % 8]}"><a class="mmt" href="#n-${x.key}"><i>${x.L.n}</i>${esc(bare(x.L.t))}</a><ul>${lines(x)}</ul><button type="button" class="mms noprint">أظهر القواعد</button></li>`;
-  const half = Math.ceil(u.ls.length / 2), side = (a, k) => `<ul class="mmside">${a.map((x, i) => br(x, i + k)).join('')}</ul>`;
-  app.innerHTML = `<div class="wrapx mmw"><div class="noprint mmtop"><div><a class="back" href="#g-${u.G.id}">${GSHORT[u.G.id]}</a><h1 class="t0">خريطة ذهنية</h1><p class="say">اضغط على درس لتفتحه. أو أخفِ القواعد، وحاول أن تتذكرها.</p></div><div class="rowx" style="margin:0"><button type="button" class="big" id="mmh" aria-pressed="false">أخفِ القواعد واختبر نفسك</button><button type="button" class="big line" id="pr">اطبع الخريطة</button></div></div>
-    <div class="mmap"><svg aria-hidden="true"></svg>${side(u.ls.slice(0, half), 0)}<div class="mmc"><small>الوحدة ${u.U.u}</small><b>${esc(bare(u.U.t))}</b><small>${GSHORT[u.G.id]} · ${TN[u.T.t]}</small></div>${side(u.ls.slice(half), half)}</div><p class="mmf">JOMATH، إعداد د. عامر الدبوبي</p></div>`;
-  const m = $('.mmap'), draw = () => { if (m.isConnected) mapWires(m); }; tex(app); fitFx(app); draw(); if (document.fonts) document.fonts.ready.then(() => { if (m.isConnected) { fitFx(m); draw(); } });
-  new ResizeObserver(draw).observe(m);
-  $('#mmh').onclick = e => { const on = m.classList.toggle('mmq'); $$('.mmb', m).forEach(b => b.classList.remove('seen')); e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'أظهر كل القواعد' : 'أخفِ القواعد واختبر نفسك'; draw(); };
-  $$('.mms', m).forEach(b => b.onclick = () => { b.closest('.mmb').classList.add('seen'); draw(); });
-  // one landscape page: lay it out at the width of the paper, then make it smaller if it is too tall
-  $('#pr').onclick = () => { m.classList.add('mmp'); m.style.zoom = 1; fitFx(m); const z = Math.min(1, 1040 / m.offsetWidth, 670 / m.offsetHeight); m.style.zoom = z.toFixed(3); mapWires(m); const st = document.createElement('style'); st.textContent = '@page{size:A4 landscape;margin:9mm}'; document.head.append(st); const back = () => { removeEventListener('afterprint', back); st.remove(); m.classList.remove('mmp'); m.style.zoom = ''; fitFx(m); draw(); }; addEventListener('afterprint', back); JM.print(); };
+  quiet(); const u = unitOf(id); if (!u) return JM.home(); setNav('home'); setGC(u.G.id); S.grade = u.G.id;
+  let N, M; try { [N, M] = await Promise.all([loadNotes(u.G.id), mapJs = mapJs || import('./mindmap.js?v=1')]); } catch (e) { mapJs = null; toast('<span>لم تفتح الخريطة. تأكد من الإنترنت وحاول مرة ثانية.</span>'); return; } if (location.hash !== '#map-' + id) return;
+  const items = u.ls.map(x => { const r = mapRules(N[x.key]), t = bare(x.L.t); return { t: esc(t), len: t.length, wide: Math.max(0, ...r.map(y => (y.t || '').replace(/\\[a-z]+/g, 'x').replace(/[{}^_\s]/g, '').length)), text: Math.max(0, ...r.map(y => (y.x || '').replace(/\$[^$]*\$/g, 'xx').length)), r: r.map(y => `${y.h ? `<b>${rich(y.h)}</b>` : ''}${y.t ? `<span class="fx" data-fx="${esc(y.t)}"></span>` : y.x ? rich(y.x) : ''}`) }; });
+  app.innerHTML = `<div class="wrapx mmw"><div class="noprint mmtop"><div><a class="back" href="#g-${u.G.id}">${GSHORT[u.G.id]}</a><h1 class="t0">خريطة ذهنية</h1></div>
+      <div class="mmbt"><div class="mxsw" role="group" aria-label="شكل الخريطة">${[['tree', 'شجرة'], ['notes', 'أوراق'], ['bubbles', 'دوائر']].map(([k, t]) => `<button type="button" data-look="${k}">${t}</button>`).join('')}</div><button type="button" class="btn" id="mmh" aria-pressed="false">أخفِ القواعد واختبر نفسك</button><button type="button" class="btn" id="pr">اطبع الخريطة</button></div></div>
+    <div id="mmbox"></div><p class="mmf">JOMATH، إعداد د. عامر الدبوبي</p></div>`;
+  if (mapNow) mapNow.stop(); const box = $('#mmbox');
+  const map = mapNow = M.mindMap(box, { rtl: true, title: esc(bare(u.U.t)), small: [`الوحدة ${u.U.u}`, GSHORT[u.G.id]], items, words: { show: 'أظهر القواعد', open: 'افتح الدرس', see: 'شاهد القاعدة' }, changed: () => mark(), maths: e => tex(e), fit: e => fitFx(e), open: i => { location.hash = '#n-' + u.ls[i].key; } });
+  const sw = $$('[data-look]'), mark = () => sw.forEach(b => { b.setAttribute('aria-pressed', b.dataset.look === map.look); if (b.dataset.look === 'bubbles') b.hidden = !map.bubbles; }); mark();
+  sw.forEach(b => b.onclick = () => { map.setLook(b.dataset.look); mark(); });
+  $('#mmh').onclick = e => { const on = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'أظهر كل القواعد' : 'أخفِ القواعد واختبر نفسك'; map.setQuiz(on); };
+  $('#pr').onclick = () => { const st = document.createElement('style'); st.textContent = '@page{size:A4 landscape;margin:9mm}'; document.head.append(st); addEventListener('afterprint', () => st.remove(), { once: true }); map.print(() => JM.print()); };
 }
 
 /* ---------- cards ---------- */
