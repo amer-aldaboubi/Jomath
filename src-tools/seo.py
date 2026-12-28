@@ -36,6 +36,6 @@ for g in D['grades']:
 <footer><div class="w">© 2026 د. عامر الدبوبي · JOMATH، منصة مراجعة الرياضيات للمنهاج الأردني. <a href="install.html">ثبّت التطبيق على موبايلك</a></div></footer></body></html>
 """)
 today = datetime.date.today().isoformat()
-urls = [B] + pages + [B + 'learn/', B + 'play/', B + 'install.html']
+urls = [B] + pages + [B + 'learn/', B + 'play/', B + 'install.html', B + 'privacy.html']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 print(len(pages), 'pages', len(urls), 'addresses')

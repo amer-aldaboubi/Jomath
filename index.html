@@ -425,7 +425,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261228i">
+<link rel="stylesheet" href="look.css?v=20261228j">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -452,9 +452,12 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
   <h1>منصّة مراجعة الرياضيات للمنهاج الأردني</h1>
   <p>من الصف السابع حتى التوجيهي: ملخصات وأمثلة محلولة خطوة بخطوة، أسئلة الكتاب مصنّفة حسب الصعوبة مع الحلول، الأسئلة الوزارية، اختبارات وأوراق عمل.</p>
   <div id="gateMsg" class="gmsg">جارٍ التحقّق من تسجيل الدخول…</div>
+  <div class="con" id="conGate"><label><input type="checkbox" data-c18><span>عمري 18 سنة أو أكثر، أو وليّ أمري موافق على حفظ اسمي وبريدي وتقدّمي في الموقع. <a href="privacy.html" target="_blank" rel="noopener">بياناتك وخصوصيتك</a></span></label>
+    <label><input type="checkbox" data-c13><span>عمري أقل من 13 سنة</span></label>
+    <label class="cp" data-cp hidden><span>اسم وليّ الأمر (يكتبه وليّ الأمر بنفسه، ويوافق بذلك على ما سبق)</span><input type="text" maxlength="80" autocomplete="off"></label></div>
   <button type="button" class="gbtn" id="gateBtn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button>
   <div id="gateHelp" class="ghelp" hidden></div>
-  <p class="gnote">الدخول مجاني. نستخدم اسمك وبريدك فقط لحفظ تقدّمك.</p>
+  <p class="gnote">الدخول مجاني.</p>
   <nav class="gls" aria-label="دروس كل صف"><b>شاهد دروس صفك:</b><a href="grade-7.html">السابع</a><a href="grade-8.html">الثامن</a><a href="grade-9.html">التاسع</a><a href="grade-10.html">العاشر</a><a href="grade-11.html">الحادي عشر</a><a href="grade-12.html">التوجيهي الأكاديمي</a><a href="grade-12-business.html">توجيهي رياضيات الأعمال</a></nav>
   <p class="getapp"><a href="install.html">ثبّت التطبيق على موبايلك</a></p>
   <p class="gfoot">© 2026 د. عامر الدبوبي · جميع الحقوق محفوظة</p>
@@ -463,7 +466,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 
 <footer class="foot"><div class="wrap">
   <div><b>JOMATH</b> · منصّة مراجعة الرياضيات للمنهاج الأردني · إعداد د. عامر الدبوبي</div>
-  <div class="rowx" style="margin:0"><button type="button" class="btn fbbtn" data-fb>ملاحظاتك تهمّنا · أرسل ملاحظة</button><a class="btn getapp" href="install.html">ثبّت التطبيق على موبايلك</a></div>
+  <div class="rowx" style="margin:0"><button type="button" class="btn fbbtn" data-fb>ملاحظاتك تهمّنا · أرسل ملاحظة</button><a class="btn getapp" href="install.html">ثبّت التطبيق على موبايلك</a><a class="btn" href="privacy.html">بياناتك وخصوصيتك</a></div>
   <div class="stat-live">عدد الطلاب: <b data-stat="users">…</b> · الأسئلة المحلولة: <b data-stat="solved">…</b> · الزيارات: <b data-stat="visits">…</b></div>
   <div><b>© 2026 د. عامر الدبوبي. جميع الحقوق محفوظة.</b> يُمنع نسخ محتوى الموقع (الملخصات، الحلول، الأخطاء الشائعة، تصنيف الأسئلة، التصميم) أو إعادة نشره أو استخدامه تجاريًا دون إذن خطي من المؤلف.</div>
   <div>الأسئلة من كتب الرياضيات الصادرة عن المركز الوطني لتطوير المناهج. الكتب الرسمية: <a id="booksLink" href="https://nccd.gov.jo/Ar/Pages/textbooks" target="_blank" rel="noopener">موقع المركز الوطني لتطوير المناهج</a>.</div>
@@ -471,6 +474,11 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 
 <nav id="bnav" aria-label="التنقل"><a href="#home" data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4z"/></svg><span>دروسي</span></a><a href="#daily" data-nav="daily"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5.500h14v14.500H5zM5 10h14M9 3.500v4M15 3.500v4M9 14.700l2.200 2.100 4-4"/></svg><span>تدريب اليوم</span></a><a href="#dict" data-nav="dict"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4.500h10.500a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10.500M9 8.500h5.500"/></svg><span>القاموس</span></a><a href="#sheets" data-nav="sheets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8.500L19 7.500V21H6zM9.500 12h6M9.500 16h6"/></svg><span>أوراق العمل</span></a><a href="#progress" data-nav="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg><span>أنا</span></a></nav>
 <dialog id="findDlg"><div class="fd"><div class="fdt"><input id="fq" type="search" placeholder="اكتب اسم درس أو كلمة" aria-label="ابحث عن درس أو كلمة" autocomplete="off"><button type="button" class="ic" data-close aria-label="إغلاق">✕</button></div><div id="fr"></div></div></dialog>
+<dialog id="conDlg"><div class="dlg"><h3>موافقة على حفظ بياناتك</h3><p>نحفظ اسمك وبريدك وتقدّمك حتى تجدها على كل أجهزتك. نحتاج موافقتك أو موافقة وليّ أمرك.</p>
+  <div class="con" id="conBox"><label><input type="checkbox" data-c18><span>عمري 18 سنة أو أكثر، أو وليّ أمري موافق على حفظ اسمي وبريدي وتقدّمي في الموقع. <a href="privacy.html" target="_blank" rel="noopener">بياناتك وخصوصيتك</a></span></label>
+    <label><input type="checkbox" data-c13><span>عمري أقل من 13 سنة</span></label>
+    <label class="cp" data-cp hidden><span>اسم وليّ الأمر (يكتبه وليّ الأمر بنفسه، ويوافق بذلك على ما سبق)</span><input type="text" maxlength="80" autocomplete="off"></label></div>
+  <div class="row"><button type="button" class="btn pri" id="conOk" disabled>أوافق</button><button type="button" class="btn" id="conNo">تسجيل الخروج</button></div></div></dialog>
 <dialog id="wordDlg"><div id="wd"></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="fbDlg"><form class="dlg" id="fbForm" method="dialog">
@@ -511,7 +519,7 @@ const TN = { t1: 'الفصل الأول', t2: 'الفصل الثاني' };
 const GSHORT = { '7': 'الصف السابع', '8': 'الصف الثامن', '9': 'الصف التاسع', '10': 'الصف العاشر', '11': 'الصف الحادي عشر', '12': 'التوجيهي – أكاديمي', '12B': 'التوجيهي – رياضيات الأعمال' };
 const GC = { '7': 'var(--g7)', '8': 'var(--g8)', '9': 'var(--g9)', '10': 'var(--g10)', '11': 'var(--g11)', '12': 'var(--g12)', '12B': 'var(--g12B)' };
 const setGC = id => { const a = document.getElementById('app'); if (id) a.style.setProperty('--gc', GC[id]); else a.style.removeProperty('--gc'); };
-const $ = s => document.querySelector(s);
+const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
 
@@ -538,6 +546,7 @@ if (hasFB) {
         if (!snap.exists) { S.firstLogin = true; welcome(u, true); }
         if (!snap.exists) await ref.set({ email: u.email || '', name: u.displayName || '', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         else await ref.update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() });
+        askConsent(ref, snap.exists ? (snap.data() || {}).consent : null);
         ref.onSnapshot(d => { const v = d.data() || {}; S.sub = v.subUntil ? v.subUntil.toDate() : null; renderBar(); render(); });
         const pg = await ref.collection('progress').doc('all').get();
         if (pg.exists) mergeProg(JSON.parse(pg.data().json || '{}'));
@@ -576,6 +585,32 @@ function appHelp(e, n) {
   h.hidden = false; $('#cpU').onclick = async ev => { try { await navigator.clipboard.writeText(u); ev.target.textContent = 'تم النسخ'; } catch (x) { ev.target.textContent = u.replace('https://', ''); } };
 }
 if (LOCK) { document.body.classList.add('locked'); $('#gate').hidden = false; $('#gateBtn').onclick = signIn; }
+/* Consent: 18 or more, or a parent agrees; under 13 a parent writes his name. Kept on the device and in users/{uid}.consent. */
+function consent(box, btn, done) {
+  const a = $('[data-c18]', box), b = $('[data-c13]', box), w = $('[data-cp]', box), t = $('input', w), ok = () => a.checked && (!b.checked || t.value.trim().length > 4);
+  const see = () => { w.hidden = !b.checked; btn.disabled = !ok(); if (done) done(ok() ? { v: 1, at: Date.now(), u13: b.checked, p: b.checked ? t.value.trim() : '' } : null); };
+  box.oninput = see; see(); return () => ({ v: 1, at: Date.now(), u13: b.checked, p: b.checked ? t.value.trim() : '' });
+}
+if (LOCK) consent($('#conGate'), $('#gateBtn'), c => { if (c) store.set('jm_consent', JSON.stringify(c)); else try { localStorage.removeItem('jm_consent'); } catch (e) { } });
+async function askConsent(ref, had) {
+  let c = null; try { c = JSON.parse(store.get('jm_consent')); } catch (e) { }
+  if (had && had.v) return;
+  if (c && c.v) { ref.update({ consent: c }).catch(() => { }); return; }
+  const g = $('#conDlg'), get = consent($('#conBox'), $('#conOk')); g.oncancel = e => e.preventDefault(); g.showModal();
+  $('#conOk').onclick = () => { const x = get(); store.set('jm_consent', JSON.stringify(x)); ref.update({ consent: x }).catch(() => { }); g.close(); };
+  $('#conNo').onclick = () => { g.close(); auth.signOut(); };
+}
+/* The student deletes everything the site keeps about him. Gives the parts that could not be deleted. */
+async function wipeMe() {
+  const u = S.user, ref = db.collection('users').doc(u.uid), left = []; clearTimeout(saveT); S.gone = true;
+  try { await ref.collection('progress').doc('all').delete(); } catch (e) { left.push('التقدّم'); }
+  try { const f = await db.collection('feedback').where('uid', '==', u.uid).get(); for (const x of f.docs) await x.ref.delete(); } catch (e) { left.push('الملاحظات'); }
+  if (!left.length) try { await ref.delete(); } catch (e) { left.push('الاسم والبريد'); }
+  if (left.length) { S.gone = false; return left; }
+  try { Object.keys(localStorage).filter(k => k.startsWith('jm_')).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  try { await u.delete(); } catch (e) { try { await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()); await u.delete(); } catch (e2) { left.push('سجل الدخول'); await auth.signOut().catch(() => { }); } }
+  S.prog = {}; S.gone = false; return left;
+}
 const isSub = () => S.sub && S.sub > new Date();
 const canSol = () => STATIC || (S.solOn && isSub()) || S.admin;
 const canQ = () => STATIC || S.qOn || S.admin;
@@ -584,7 +619,7 @@ function mergeProg(r) { if (!r._rv && S.prog._rv && !Object.keys(S.prog._rv).len
   for (const k in r) { const a = r[k], b = S.prog[k]; if (k === '_rv' && b) { for (const q in a) if (!b[q] || a[q].t > b[q].t) b[q] = a[q]; continue; } S.prog[k] = k.startsWith('_t') && a && b ? ((a.d || 0) > (b.d || 0) ? a : b) : Object.assign({}, a, b || {}); } }
 let saveT = null;
 function saveProg(now) {
-  store.set('jm_prog', JSON.stringify(S.prog));
+  if (S.gone) return; store.set('jm_prog', JSON.stringify(S.prog));
   if (!db || !S.user) return;
   clearTimeout(saveT);
   saveT = setTimeout(() => db.collection('users').doc(S.user.uid).collection('progress').doc('all').set({ json: JSON.stringify(S.prog), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => { }), now ? 0 : 1500);
@@ -1052,8 +1087,14 @@ function viewProgress() {
     <div class="score"><div><b>${score}%</b><span>متوسط الإتقان</span></div><div><b>${gs.done}/${gs.total}</b><span>أسئلة قيّمتها</span></div><div><b>${started.length}/${all.length}</b><span>دروس بدأتها</span></div><div><b>${window.JMT ? JMT.mySolved().toLocaleString('en-US') : 0}</b><span>سؤالًا حللته (كل الصفوف)</span></div></div>
     ${started.length ? `<div class="card" style="margin-bottom:14px"><h3>ابدأ مراجعتك من هنا</h3><p>أضعف ${weak.length} دروس حسب تقييمك:</p><div class="row">${weak.map(x => `<a class="btn" href="#n-${x.key}">${esc(x.L.t)} · ${Math.round(x.st.score * 100)}%</a>`).join('')}</div></div>`
       : `<div class="card" style="margin-bottom:14px"><h3>لم تبدأ بعد</h3><p>حلّ أسئلة أي درس وقيّم نفسك بـ «صحيح / جزئيًا / خطأ»، وستظهر نقاط قوتك وضعفك هنا.</p><a class="btn pri" href="#daily">ابدأ تدريب اليوم</a></div>`}
-    <div class="tbl"><table><thead><tr><th>الوحدة</th><th>الدرس</th><th>قيّمت</th><th>الإتقان</th><th>المستوى</th><th>راجع</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <div class="tbl"><table><thead><tr><th>الوحدة</th><th>الدرس</th><th>قيّمت</th><th>الإتقان</th><th>المستوى</th><th>راجع</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${S.user && db ? `<div class="card" id="mine" style="margin-top:18px"><h3>بياناتي</h3><p>نحفظ اسمك وبريدك وتقدّمك وملاحظاتك. <a href="privacy.html">اقرأ التفاصيل</a>.</p><div class="row" id="mineB"><button type="button" class="btn" id="wipe">احذف حسابي وبياناتي</button></div><p id="mineM" role="status"></p></div>` : ''}</div>`;
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.grade = b.dataset.g; store.set('jm_grade', S.grade); viewProgress(); });
+  if ($('#wipe')) $('#wipe').onclick = () => {
+    $('#mineM').textContent = 'سيُحذف كل ذلك نهائيًا ولا يمكن استرجاعه.' + (isSub() ? ' وينتهي اشتراكك أيضًا.' : ''); $('#mineB').innerHTML = '<button type="button" class="btn pri" id="wipeY">احذف نهائيًا</button><button type="button" class="btn" id="wipeN">تراجع</button>'; $('#wipeN').onclick = viewProgress;
+    $('#wipeY').onclick = async e => { e.target.disabled = true; $('#wipeN').disabled = true; $('#mineM').textContent = 'جارٍ الحذف…'; const left = await wipeMe();
+      if (left.length && S.user && left[0] !== 'سجل الدخول') { $('#mineM').textContent = `لم يكتمل الحذف (${left.join('، ')}). أرسل لنا طلب الحذف من زر «أرسل ملاحظة» في أسفل الصفحة، وسنحذفها.`; $('#wipeN').disabled = false; return; }
+      $('#gateMsg').className = 'gmsg'; $('#gateMsg').textContent = left.length ? 'حُذفت بياناتك. بقي سجل الدخول فقط، وسيُحذف عند الطلب.' : 'حُذف حسابك وكل بياناتك.'; if ($('#mineM')) { $('#mineM').textContent = $('#gateMsg').textContent; $('#mineB').innerHTML = ''; } }; };
 }
 
 function viewBookSheet(key) {

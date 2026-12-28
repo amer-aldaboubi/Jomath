@@ -31,21 +31,29 @@ service cloud.firestore {
     match /qimg/{id} { allow read: if isAdmin() || site('questionsOn'); allow write: if isAdmin(); }
     match /solutions/{lesson} { allow read: if isAdmin() || (site('solutionsOn') && isSub()); allow write: if isAdmin(); }
 
+    // consent: his own word (18 or more, or a parent agrees); under 13 the name of the parent
+    function okConsent() {
+      return !('consent' in sent()) || (sent().consent is map && sent().consent.keys().hasOnly(['v', 'at', 'u13', 'p'])
+        && sent().consent.v is int && sent().consent.at is number && sent().consent.u13 is bool
+        && sent().consent.p is string && sent().consent.p.size() <= 80);
+    }
+
     // a student's own card: he can make it and update his last visit, never the subscription date or someone else's email
     match /users/{uid} {
-      allow get: if mine(uid) || isAdmin();
-      allow list, delete: if isAdmin();
+      allow get, delete: if mine(uid) || isAdmin(); // he may delete his own card
+      allow list: if isAdmin();
       allow create: if mine(uid)
-        && sent().keys().hasOnly(['email', 'name', 'createdAt', 'lastSeen'])
+        && sent().keys().hasOnly(['email', 'name', 'createdAt', 'lastSeen', 'consent']) && okConsent()
         && sent().get('email', '') == request.auth.token.get('email', '')
         && okText('name', 200);
       allow update: if isAdmin() || (mine(uid)
-        && sent().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'name'])
+        && sent().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'name', 'consent']) && okConsent()
         && okText('name', 200));
 
       // his own practice: one record only, with a size limit
       match /progress/{doc} {
         allow read: if mine(uid);
+        allow delete: if mine(uid) || isAdmin();
         allow create, update: if mine(uid) && doc == 'all'
           && sent().keys().hasOnly(['json', 'updatedAt'])
           && sent().json is string && sent().json.size() <= 900000;
@@ -63,7 +71,8 @@ service cloud.firestore {
         && sent().type in ['idea', 'error', 'bug', 'praise', 'other']
         && okText('msg', 1500) && okText('name', 200) && okText('q', 300) && okText('im', 200)
         && okText('page', 300) && sent().page.matches('^#.*');
-      allow read, update, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow read, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); // he may delete his own notes
     }
 
     // CliQ requests: a student can only ask; the admin checks the transfer. No plan is longer than a year
