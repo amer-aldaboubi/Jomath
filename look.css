@@ -399,7 +399,7 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
 .nnm{overflow-x:auto;overflow-y:hidden;text-align:right;padding:3px 0}
 .nnq,.nnx .steps{overflow-wrap:anywhere}.nnx .katex{white-space:normal}
 /* the counter */
-.cnt li[hidden]{display:none}.cnt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:18px 0 6px;padding:0;list-style:none;border-block:2px solid var(--ink,#1d2433)}.cnt li{padding:12px 8px;text-align:center}.cnt li+li{border-inline-start:1.5px dashed var(--muted,#8a90a0)}.cnt b{display:block;font:700 clamp(23px,6.4vw,34px)/1.25 var(--f-display);font-variant-numeric:tabular-nums}.cnt span{font-size:15px}
+.cnt li[hidden]{display:none}.cnt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:18px 0 6px;padding:0;list-style:none;border-block:2px solid var(--ink,#1d2433)}.cnt li{padding:12px 8px;text-align:center}.cnt li:not([hidden])~li:not([hidden]){border-inline-start:1.5px dashed var(--muted,#8a90a0)}.cnt b{display:block;font:700 clamp(23px,6.4vw,34px)/1.25 var(--f-display);font-variant-numeric:tabular-nums}.cnt span{font-size:15px}
 
 /* mind map (the map itself is in mindmap.js) */
 .mmw{padding-block:18px 44px;max-width:1160px}.mmtop{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}.mmbt{display:flex;flex-wrap:wrap;gap:8px}.mmbt .btn{min-height:48px}

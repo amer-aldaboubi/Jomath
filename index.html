@@ -382,7 +382,7 @@ body.tool-open .tfab{display:none}
 .fbout{font-size:14px;min-height:18px}.fbout.ok{color:var(--easy)}.fbout.err{color:var(--red)}
 .fbl{display:flex;flex-direction:column;gap:10px}.fbi{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .fbi.done{opacity:.6}.fbi .h{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px}
-.fbi .h b{color:var(--ink)}.fbi .m{white-space:pre-wrap;line-height:1.7}.fbi .st{color:var(--gold);letter-spacing:1px}
+.fbi .h b{color:var(--ink)}.fbi .m{white-space:pre-wrap;line-height:1.7}.fbi .st{color:var(--gold);letter-spacing:0}
 .gate{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:24px 16px;background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 55%,#2457d6 140%)}
 .gcard{background:var(--sheet);border-radius:20px;max-width:440px;width:100%;padding:30px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .gbrand{font:800 34px var(--f-display);color:var(--navy);letter-spacing:.5px}.gbrand b{color:var(--gold)}
@@ -425,7 +425,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261228k">
+<link rel="stylesheet" href="look.css?v=20261229a">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -933,7 +933,7 @@ async function fillAns(box) {
       if (r.st === 'empty') { fb.className = 'afb'; fb.textContent = 'اكتب إجابتك أولًا.'; return; }
       S.res[id] = S.res[id] || {}; S.res[id][j] = r.st; const tries = (S.res[id]['t' + j] || 0) + 1; S.res[id]['t' + j] = tries;
       fb.className = 'afb ' + r.st; inp.classList.add({ ok: 'okb', no: 'nob', part: 'ptb' }[r.st]); if (inp.mf) inp.mf.className = inp.className.replace('ain', '');
-      fb.textContent = r.st === 'ok' ? '✓ إجابة صحيحة، أحسنت!' : r.st === 'part' ? `جزء من إجابتك صحيح (${r.hit} من ${r.n}). أكمل باقي الحلول.` : (tries >= 2 && !noRev ? '✗ غير صحيحة. راجع خطواتك أو اضغط «أظهر الإجابة».' : '✗ غير صحيحة، حاول مرة أخرى.');
+      fb.textContent = r.st === 'ok' ? '✓ إجابة صحيحة، أحسنت' : r.st === 'part' ? `جزء من إجابتك صحيح (${r.hit} من ${r.n}). أكمل باقي الحلول.` : (tries >= 2 && !noRev ? '✗ غير صحيحة. راجع خطواتك أو اضغط «أظهر الإجابة».' : '✗ غير صحيحة، حاول مرة أخرى.');
       const ks = parts.map((q, k) => q.k ? (S.res[id] || {})[k] : 'skip').filter(x => x !== 'skip');
       if (ks.every(x => x)) setMark(mk, im, ks.every(x => x === 'ok') ? 1 : ks.some(x => x !== 'no') ? .5 : 0);
     };
@@ -1148,7 +1148,7 @@ function wireMin(root) {
     card.querySelectorAll('.mopt').forEach(b => b.onclick = () => {
       if (card.dataset.done) return; const k = +b.dataset.k, ok = k === q.ok; card.dataset.done = 1;
       b.classList.add(ok ? 'right' : 'wrong'); card.querySelectorAll('.mopt')[q.ok]?.classList.add('right');
-      fb.className = 'afb ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? '✓ إجابة صحيحة، أحسنت!' : `✗ غير صحيحة. الإجابة الصحيحة (${'abcd'[q.ok]}). اطّلع على الحل.`;
+      fb.className = 'afb ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? '✓ إجابة صحيحة، أحسنت' : `✗ غير صحيحة. الإجابة الصحيحة (${'abcd'[q.ok]}). اطّلع على الحل.`;
       setP(q.id, ok ? 1 : 0);
     });
     card.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { setP(q.id, +b.dataset.mm); card.querySelectorAll('[data-mm]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
@@ -1159,7 +1159,7 @@ function welcome(u, first) {
   let k = 'jm_welcomed_' + u.uid; let seen = false; try { seen = sessionStorage.getItem(k); sessionStorage.setItem(k, 1); } catch (e) { }
   if (seen && !first) return;
   const nm = esc((u.displayName || u.email || '').split(' ')[0]);
-  toast(`<span class="ti">✓</span><span>${first ? `أهلًا بك في JOMATH يا ${nm}!` : `أهلًا ${nm}، تم تسجيل الدخول بنجاح`}<small>${first ? 'سيُحفظ تقدّمك تلقائيًا في حسابك.' : 'تقدّمك محفوظ في حسابك على أي جهاز.'}</small></span>`, first ? 6500 : 4000);
+  toast(`<span class="ti">✓</span><span>${first ? `أهلًا بك في JOMATH يا ${nm}` : `أهلًا ${nm}، تم تسجيل الدخول بنجاح`}<small>${first ? 'سيُحفظ تقدّمك تلقائيًا في حسابك.' : 'تقدّمك محفوظ في حسابك على أي جهاز.'}</small></span>`, first ? 6500 : 4000);
 }
 let fbRate = 0, fbCtx = null;
 function openFb(ctx) {
@@ -1184,7 +1184,7 @@ $('#fbSend').onclick = async () => {
   try {
     await db.collection('feedback').add({ uid: S.user.uid, name: S.user.displayName || '', email: S.user.email || '', rating: fbRate, type: $('#fbType').value, msg: msg.slice(0, 1500),
       page: location.hash || '#home', q: fbCtx ? fbCtx.label : '', im: fbCtx ? fbCtx.im : '', status: 'new', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-    $('#fbDlg').close(); toast('<span class="ti">✓</span><span>شكرًا لك! وصلت ملاحظتك.<small>نقرأ كل الملاحظات ونعمل على تحسين الموقع.</small></span>');
+    $('#fbDlg').close(); toast('<span class="ti">✓</span><span>شكرًا لك، وصلت ملاحظتك.<small>نقرأ كل الملاحظات ونعمل على تحسين الموقع.</small></span>');
   } catch (e) { out.className = 'fbout err'; out.textContent = 'تعذّر الإرسال، حاول مرة أخرى.'; console.warn(e); }
   $('#fbSend').disabled = false;
 };
