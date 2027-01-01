@@ -410,3 +410,7 @@ dialog#wordDlg,dialog#findDlg{padding:0;border:1.5px solid var(--rule);border-ra
 .gls{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:14px 0 4px;font-size:15px}.gls b{flex-basis:100%;font-weight:600}.gls a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:4px}
 
 .gbtn:disabled{opacity:.45;cursor:default}#mine .row{margin-top:10px}
+
+/* رسمة يحرّكها الطالب، وخانة الجواب في «أنت تحل» */
+.mvbox{min-height:640px;max-width:74ch}.mvbox .mvwait{border:1.5px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+.exin{margin:10px 0}.exin .exno{margin:8px 0 0;font-size:16px;font-weight:600;line-height:1.75}.exin .exno.ok{color:#1C6B46}.exin .exno.no{color:#B3261E}:root[data-theme="dark"] .exin .exno.ok{color:#4FD08F}:root[data-theme="dark"] .exin .exno.no{color:#FF9C93}

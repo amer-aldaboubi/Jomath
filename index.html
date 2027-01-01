@@ -425,7 +425,7 @@ body.locked #app,body.locked .foot,body.locked .nav,body.locked .tfab,body.locke
 }
 </style>
 
-<link rel="stylesheet" href="look.css?v=20261229a">
+<link rel="stylesheet" href="look.css?v=20261230a">
 </head>
 <body>
 <div class="demo" id="demo" hidden><div class="wrap">وضع المعاينة: تسجيل الدخول والاشتراك والتقدّم يعمل على هذا الجهاز فقط حتى ربط الموقع بـ Firebase. صور الأسئلة والحلول هنا لعيّنة من الدروس.</div></div>
@@ -793,6 +793,19 @@ function wireEx(root) {
 /** Lessons that have a moving lesson in learn/. */
 const LEARN = { '10-t1-2-1': 'ثلاث قواعد: العمود على الوتر، والمماس، والمماسان.', '10-t1-2-3': 'خمس قواعد: المركزية، ومقابل القطر، والقوس الواحد، والرباعي الدائري، والمماسية.', '7-t1-4-2': 'القواعد: المتوازيات.', '7-t1-4-3': 'القواعد: المثلث.', '7-t1-4-4': 'القواعد: المضلع.', '7-t1-4-5': 'القواعد: الدوران.', '8-t1-1-3': 'القواعد: فيثاغورس.', '8-t1-3-2': 'القواعد: الميل.', '8-t1-3-3': 'القواعد: الميل والمقطع.', '8-t1-3-5': 'القواعد: التوازي والتعامد.', '8-t2-5-3': 'القواعد: خط الأعداد.', '8-t2-6-1': 'القواعد: مستقيمان.', '8-t2-7-6': 'القواعد: التمدد.', '9-t1-2-3': 'القواعد: الجذور، الرأس.', '9-t1-2-4': 'القواعد: الرأس.', '9-t1-3-1': 'القواعد: الجذور.', '9-t1-3-4': 'القواعد: المميّز.', '9-t2-5-4': 'القواعد: النسب المثلثية.', '9-t2-8-3': 'القواعد: المدرج التكراري.', '10-t1-2-2': 'القواعد: القطاع.', '10-t1-2-4': 'القواعد: معادلة الدائرة.', '10-t1-3-1': 'القواعد: النسب المثلثية.', '10-t1-3-2': 'القواعد: منحنى الجيب.', '10-t1-3-3': 'القواعد: منحنى الجيب.', '10-t2-6-2': 'القواعد: المماس.', '10-t2-6-3': 'القواعد: العظمى والصغرى.', '10-t2-7-2': 'القواعد: الجمع، الضرب في عدد.', '10-t2-8-2': 'القواعد: التكراري التراكمي.', '11-t1-1-2': 'القواعد: الرأس.', '11-t1-2-2': 'القواعد: المماس.', '11-t1-2-3': 'القواعد: العظمى والصغرى.', '11-t2-4-3': 'القواعد: منحنى الجيب.', '11-t2-5-3': 'القواعد: التكامل.', '11-t2-6-1': 'القواعد: الأسي.', '11-t2-6-3': 'القواعد: اللوغاريتم.', '12-t2-7-2': 'القواعد: الطبيعي.', '12B-t2-4-1': 'القواعد: الارتباط.', '12B-t2-5-3': 'القواعد: الطبيعي.', '12B-t2-5-4': 'القواعد: الطبيعي.' };
 const learnCard = key => LEARN[key] ? `<a class="mvl" href="learn/${/^10-t1-2-[13]$/.test(key) ? 'index' : 'lesson'}.html#${key}"><span><b>درس متحرك</b><small>شاهد القاعدة، ثم حرّكها بنفسك</small></span><i aria-hidden="true">←</i></a>` : '';
+/** الدروس التي فيها رسمة يحرّكها الطالب (2 = مجسم). المصدر في src-tools/move، والملفات الجاهزة في move/. */
+const MOVE = { '8-t1-4-1': 1, '8-t2-8-1': 2, '8-t2-8-2': 2, '8-t2-8-3': 2, '9-t1-3-3': 1, '9-t2-5-2': 1, '10-t1-1-2': 1, '10-t1-4-5': 2, '10-t2-5-2': 1, '10-t2-6-1': 1, '11-t1-1-2': 1, '11-t1-2-4': 1, '11-t1-2-5': 1, '11-t2-5-4': 2, '12-t1-4-3': 1, '12-t2-5-5': 2, '12-t2-6-1': 2, '12-t2-6-2': 2, '12B-t2-5-5': 1 };
+let moveOff = null;
+function openMove(key, note) {
+  const V = '?v=1', box = $('[data-move]'), by = (note && note.ex || []).slice(2);
+  if (by.length) import('./move/ans.js' + V).then(m => { if (location.hash.slice(1) === 'n-' + key) m.wire($('#nb'), by); }).catch(() => {});
+  if (!box) return;
+  box.innerHTML = '<p class="mvwait">لحظة، نجهّز الرسمة…</p>';
+  if (!$('#mvcss')) { const l = document.createElement('link'); l.id = 'mvcss'; l.rel = 'stylesheet'; l.href = 'move/move.css' + V; document.head.append(l); }
+  const go = () => import('./move/move.js' + V).then(m => { if (!box.isConnected) return; moveOff = m.unmount; m.mount(box, key); }).catch(() => { box.innerHTML = '<p class="mvwait">لم تُحمَّل الرسمة. تأكّد من الإنترنت ثم حدّث الصفحة.</p>'; });
+  const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px' }); io.observe(box);
+}
+window.addEventListener('hashchange', () => { if (moveOff) { moveOff(); moveOff = null; } });
 async function viewNotes(key) {
   const f = findLesson(key); if (!f) return JM.grade(S.grade);
   setNav('home'); setGC(f.G.id); S.grade = f.G.id; S.term = f.T.t; store.set('jm_grade', f.G.id); JM.opened(f);
@@ -800,9 +813,9 @@ async function viewNotes(key) {
   $('#app').innerHTML = `<div class="wrap">${lessonHead(f, 'n')}<div class="lgrid"><div id="nb"><div class="empty">لحظة، نفتح الدرس…</div></div><aside>${lessonToc(f, 'n')}</aside></div></div>`;
   const notes = await loadNotes(f.G.id);
   if (location.hash.slice(1) !== 'n-' + key) return;
-  $('#nb').innerHTML = JM.jumps(notes[key], f.L) + learnCard(key) + noteBlocks(notes[key], key) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
+  $('#nb').innerHTML = JM.jumps(notes[key], f.L) + learnCard(key) + (MOVE[key] ? `<div class="mvbox" data-move="${key}"></div>` : '') + noteBlocks(notes[key], key) + mistakesBox(f.L) + `<div style="margin-top:16px;max-width:76ch">${adSlot()}</div>`
     + `<a class="big gop" href="#q-${key}">تدرّب على أسئلة الكتاب</a><div class="pn">${prev ? `<a class="btn" href="#n-${prev.key}">→ ${esc(prev.L.t)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#n-${next.key}">${esc(next.L.t)} ←</a>` : '<span></span>'}</div>`;
-  tex($('#nb')); wireEx($('#nb')); JM.afterNotes($('#nb'), f); JM.wireJumps($('#nb')); pushAds();
+  tex($('#nb')); wireEx($('#nb')); openMove(key, notes[key]); JM.afterNotes($('#nb'), f); JM.wireJumps($('#nb')); pushAds();
 }
 
 /** What else there is for the lesson: moving lesson, game, sheets, rules, cards. */

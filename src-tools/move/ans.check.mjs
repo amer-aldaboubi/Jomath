@@ -1,0 +1,10 @@
+// كل أمثلة «أنت تحل»: أيها له خانة جواب؟ والجواب نفسه يجب أن يُقبل، وجواب آخر يجب أن يُرفض. التشغيل: node src-tools/move/ans.check.mjs
+import fs from 'node:fs'; import { spec, compare, fromTex } from './same.js';
+let n = 0, box = 0, bad = 0; const show = process.argv[2];
+for (const g of ['7', '8', '9', '10', '11', '12', '12B']) { const N = JSON.parse(fs.readFileSync(new URL(`../../notes/${g}.json`, import.meta.url), 'utf8'));
+  for (const [k, v] of Object.entries(N)) for (const b of (v.ex || []).slice(2)) { n++; if (b.opts) continue; const s = spec(b.q, b.a); if (!s) { if (show === 'no') console.log(k, '|', b.a); continue; } box++;
+    if (show === 'yes') console.log(k, '|', b.q.slice(0, 120), '=>', b.a, '| left', s.left, '| reads', s.text, s.tol || '', s.alt ? 'alt ' + s.alt.text : '');
+    const right = fromTex(s.text) || s.text, r = compare(s, right), w = compare(s, `(${right}) + 1.37`), w2 = compare(s, `-(${right}) + 0.11`); if (r !== 'same' || w === 'same' || w2 === 'same') { bad++; console.log('BAD', k, b.a, right, r, w, w2); } } }
+const C = [['أجد', '$\\frac{x^3}{3}+x^2+4x+C$', 'x^3/3+x²+4x', 'c'], ['أجد', '$\\frac{x^3}{3}+x^2+4x+C$', 'x(x^2/3+x+4)+c', 'same'], ['جد', '$x=-16$', '-16', 'same'], ['جد', '$x=-16$', 'x=16', 'no'], ['جد', '$(f\\circ g)\'(5)=\\frac{69}{4}$', '17.25', 'same'], ['جد', '$\\frac{2}{3}$', '0.67', 'no'], ['جد', '$x=\\sqrt{2}\\approx1.41$', '1.41', 'near'], ['جد', '$35$ قطرًا', '٣٥', 'same'], ['جد', '35 قطرًا', '35 قطرًا', 'same'], ['جد', '$2066.5\\text{ m}$', '2066.5', 'same'], ['جد', '$x^2+y^2=25$', '', null], ['جد', '$x=2$ أو $x=3$', '', null], ['جد', '$2\\sin\\frac{x}{2}$', '2 sin(x/2)', 'same'], ['جد', '$-3\\ln|x+2|+C$', 'C-3ln|x+2|', 'same'], ['جد', '$4x+5$', '5+4x', 'same'], ['جد', '$4x+5$', 'شيء', 'unread']];
+for (const [q, a, t, want] of C) { const s = spec(q, a), got = s && compare(s, t); if (got !== want) { bad++; console.log('CASE', a, t, got, want); } }
+console.log('examples', n, 'box', box, 'bad', bad); process.exit(bad ? 1 : 0);
